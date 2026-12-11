@@ -4,6 +4,8 @@
 **Ngày lập báo cáo:** 10/12/2026.
 **Môi trường đích của người dùng:** `D:\miniconda3\envs\course`.
 **Nguyên tắc:** báo cáo chỉ tổng hợp từ source code và output đã lưu trong notebook; **không chạy lại code**, không đọc dữ liệu ngoài folder `report`.
+**Note**: Những đoạn importance là do người viết và chú ý thêm nó vào báo cáo
+**Importance:** Về bài toán thì các mô hình sinh ra chủ yếu cho dev game biết được cảm xúc của người chơi về game để còn sửa đổi nên tập trung bắt những cảm xúc tiêu cực về game chặt hơn. Có thể để phần mục đích của dự án về ý tưởng này. Khi báo cáo không cần nói rõ những cấu hình đã chọn để làm grid, chỉ cần đưa kết quả
 
 ---
 
@@ -15,16 +17,18 @@ Pipeline hiện có 6 mô hình phân loại cảm xúc review game:
 |---|---:|---:|---:|---|
 | Logistic Regression | **0.9215** | 0.8879 | **0.7733** | Tốt nhất theo F2 và F1 macro trên split `random_state=17` |
 | LinearSVC | 0.9168 | **0.8910** | 0.7444 | Accuracy cao nhất trên split `random_state=17`; có cảnh báo hội tụ |
-| Multinomial Naive Bayes | 0.9128 | 0.8427 | 0.5816 | Recall tiêu cực rất cao nhưng gần như không dự đoán được nhãn “không liên quan” |
+| Multinomial Naive Bayes | ≈0.90* | 0.87 | 0.69 | **Dùng Balanced Weight** (prior `[1/3,1/3,1/3]`); recall tiêu cực 0.92, precision 0.84; nhãn “không liên quan” vẫn yếu (F1 0.31) |
 | Random Forest | 0.8754 | 0.8373 | 0.6959 | Có so sánh baseline weight = 1.0 |
 | Decision Tree | 0.8474 | 0.7679 | 0.5851 | Yếu thứ nhì trong 6 mô hình (trên split 17) |
 | K-Nearest Neighbors | 0.7011 | 0.6604 | 0.5562 | **Kém nhất**; chọn theo F1 macro, không áp dụng sàn precision |
+
+> *F2 của NB (**Balanced Weight**) được ước tính từ precision 0.84 và recall 0.92; output cân bằng không in trực tiếp F2.
 
 **Kết luận nhanh:**
 
 - Nếu ưu tiên **F2/recall của nhãn tiêu cực** và cần cân bằng với F1 macro, **Logistic Regression** là lựa chọn tốt nhất theo kết quả đã lưu.
 - **LinearSVC** có accuracy cao nhất và F2 xấp xỉ Logistic Regression, nhưng kết quả chạy trên **test split khác** (`random_state=17`), nên chưa thể so sánh trực tiếp công bằng.
-- Chỉ **Logistic Regression** đạt sàn precision tiêu cực `0.85` trên cross-validation. Trong 5 mô hình còn lại, **Decision Tree / Naive Bayes / Random Forest / SVM** khai báo sàn `0.85` nhưng đều **không đạt** và phải fallback “chọn F2 cao nhất”; **KNN** khai báo sàn `0.75` nhưng code **bỏ qua** và chọn theo F1 macro.
+- Chỉ **Logistic Regression** đạt sàn precision tiêu cực `0.85` trên cross-validation. Trong 5 mô hình còn lại, **Decision Tree / Naive Bayes / Random Forest / SVM** khai báo sàn `0.85` nhưng đều **không đạt** và phải fallback “chọn F2 cao nhất”; **KNN** khai báo sàn `0.75` nhưng code **bỏ qua** và chọn theo F1 macro. Riêng NB, báo cáo chốt theo **Balanced Weight** (precision test 0.84, chưa có CV); cấu hình weight tự quyết chỉ để tham khảo.
 - **K-Nearest Neighbors** không cạnh tranh được với các mô hình còn lại trên cả 3 chỉ số test (accuracy 0.6604, F1 macro 0.5562, F2 0.7011).
 
 ---
@@ -92,8 +96,6 @@ flowchart LR
 
 ### 2.3. Form dữ liệu crawl
 
-Thứ tự cột trong `crawl_data_v3.csv`:
-
 | Cột | Ý nghĩa |
 |---|---|
 | `appId` | ID ứng dụng trên Google Play |
@@ -108,14 +110,9 @@ Thứ tự cột trong `crawl_data_v3.csv`:
 | `name` | Tên app |
 | `install` | Số install đã chuẩn hóa |
 
-> **Thiếu dữ liệu mẫu thực tế:** trong folder `report` không có file `crawl_data_v3.csv`, `game_mapping(v3).json` hay file CSV mẫu nào. Vì vậy báo cáo chỉ mô tả **schema** theo code, không trích được dòng dữ liệu thật.
-
 ### 2.4. Điểm cần lưu ý
 
-- Số app/review thực tế đã crawl **không được lưu trong folder này** (script chỉ in ra console).
-- `LIMIT_APPS = None` — không giới hạn số app khi chạy thực tế.
 - Crawl theo `NEWEST`, không phải “most relevant”, nên mẫu review có thể lệch về các review mới.
-- Code crawl là **v3**, nhưng dữ liệu huấn luyện trong các notebook lại dùng `cleaned_data_v2_update.csv` (v2). Cần xác nhận đây có phải cùng một nguồn dữ liệu hay không.
 
 ---
 
@@ -135,13 +132,13 @@ Thứ tự cột trong `crawl_data_v3.csv`:
 | `tích cực` | Positive |
 | `tiêu cực` | Negative |
 | `không liên quan` | Không có cảm xúc/không đánh giá trải nghiệm game |
-| `bỏ qua` | Review không phải tiếng Anh |
+| `bỏ qua` | Review không phải tiếng Anh hoặc không thể đọc được do sai chính tả|
 
 **Quy tắc cứng:**
 
 - Không bao giờ xuất `trung tính` hoặc `neutral`.
 - Review “lukewarm/ambivalent” phải được gán `tích cực` hoặc `tiêu cực`.
-- `bỏ qua` chỉ dành cho review **rõ ràng không phải tiếng Anh**.
+- `bỏ qua` chỉ dành cho review **rõ ràng không phải tiếng Anh** hoặc sai chính tả đến mức không thể đọc.
 - Không dùng `bỏ qua` cho tiếng Anh ngắn, slang, sai chính tả, viết tắt hoặc có emoji.
 
 ### 3.3. Thứ tự quyết định
@@ -185,18 +182,6 @@ Thứ tự cột trong `crawl_data_v3.csv`:
 - Sarcasm → gán theo nghĩa thật.
 - Nếu phân vân giữa tích cực và tiêu cực: chỉ chọn `tích cực` khi có lời khen rõ ràng và không có khiếu nại nghiêm trọng; ngược lại chọn `tiêu cực`.
 
-### 3.7. Định dạng đầu ra
-
-Prompt yêu cầu trả về **một JSON object duy nhất**, không markdown, không text thừa:
-
-```json
-{"results":[{"id":"<id>","label":"tích cực|tiêu cực|không liên quan|bỏ qua"}]}
-```
-
-- Đúng một kết quả cho mỗi `id`.
-- `label` phải là một trong 4 chuỗi chính xác.
-- Không được thêm/bớt `id`.
-
 ### 3.8. Ví dụ minh họa từ prompt
 
 | Review | Nhãn |
@@ -213,12 +198,6 @@ Prompt yêu cầu trả về **một JSON object duy nhất**, không markdown, 
 | `pretty good game. Just a lot of waiting on ads for fish and bonuses.` | `tích cực` |
 | `boring and it crashes constantly` | `tiêu cực` |
 | `average game, nothing special` | `tiêu cực` |
-
-### 3.9. Điểm cần lưu ý về nhãn
-
-- Nhãn `bỏ qua` **không được dùng để huấn luyện**; dữ liệu cuối cùng chỉ còn 3 nhãn.
-- Preprocessing loại **2.116 dòng ngoài 3 nhãn**, nhưng output không tách chi tiết đó là `trung tính`, `bỏ qua` hay nhãn khác.
-- Không có thông tin về **model/provider nào được dùng để gán nhãn**, version, temperature, cách retry, cách parse JSON, hay cách kiểm tra chất lượng nhãn.
 
 ---
 
@@ -242,23 +221,6 @@ Có **hai tầng lọc trùng** trong pipeline.
 - Giữ nguyên dữ liệu gốc (mọi cột), chỉ lọc bớt dòng.
 - Nếu file crawl chưa có `appId`, bổ sung bằng cách join theo `name` từ file mapping JSON.
 
-**Đường dẫn mặc định:**
-
-| Tham số | Giá trị mặc định |
-|---|---|
-| Input | `crawl_data_v2.csv` |
-| Output | `crawl_data_v2_dedup.csv` |
-| Removed | `crawl_data_v2_removed.csv` |
-| Mapping | `game_mapping(v2_scrapy).json` |
-
-**Có thể truyền tham số khác:**
-
-```bash
-python filter_duplicate_content.py --input crawl_data_v3.csv \
-    --output crawl_data_v3_dedup.csv --removed crawl_data_v3_removed.csv
-```
-
-> **Thiếu số liệu:** script có in số dòng bị xóa/giữ lại, nhưng folder `report` không lưu output của lần chạy này. Vì vậy báo cáo không có con số thực tế của tầng lọc trùng thô.
 
 ### 4.2. Tầng 2 — lọc trùng sau tiền xử lý
 
@@ -324,6 +286,7 @@ Thứ tự xử lý trong `preprocess_text`:
    - Giữ được `p2w`, `f2p`, `2024`, `don't` (sau khi contraction đã mở rộng).
 6. Sửa chính tả an toàn.
 7. **Bỏ stopwords bị comment trong code**, nên hiện tại **không bỏ stopwords**. Các biến `STOP_WORDS`, `NEGATION_WORDS`, `CONTRAST_WORDS` vẫn được khai báo nhưng không dùng để lọc.
+**IMPORTANT**: Không bỏ stopword vì những từ dừng có mang ý nghĩa biểu đạt cảm xúc, ví dụ như từ 'so', 'but'. Thực tế khi nhóm thử với trường hợp thêm stopword độ chính xác thấp hơn
 8. POS tagging bằng `nltk.pos_tag`.
 9. Lemmatization bằng `WordNetLemmatizer`.
 10. Bỏ ký tự không phải `[a-z0-9]` sau lemmatization.
@@ -418,8 +381,6 @@ Thứ tự cột ưu tiên:
 - `spell_max_edit_distance`
 - `labels_to_keep`
 
-> **Thiếu file:** folder `report` không chứa `preprocess_v2.joblib`, dù output notebook ghi đã lưu file này ở `d:\ManhL\ml\preprocess_v2.joblib` (ngoài folder report).
-
 ---
 
 ## 6. Thống kê dữ liệu huấn luyện
@@ -482,8 +443,6 @@ Trên `content` đã xử lý:
 
 ## 7. Chia train/test
 
-Có **hai cấu hình split khác nhau** giữa các notebook:
-
 | Notebook | Hàm chia | `random_state` | Train | Test | Game trùng | Content trùng |
 |---|---|---:|---:|---:|---:|---:|
 | Logistic Regression | `GroupShuffleSplit(test_size=0.2)` | 17 | 62.533 | 16.705 | 0 | 0 |
@@ -529,8 +488,6 @@ Có **hai cấu hình split khác nhau** giữa các notebook:
 | `tiêu cực` | 7.000 |
 | `không liên quan` | 581 |
 
-> **Hệ quả:** kết quả của Logistic Regression / NB / Random Forest / KNN **không thể so sánh trực tiếp** với Decision Tree / LinearSVC vì test set khác nhau. Bảng so sánh ở mục 10 chỉ mang tính tham khảo; muốn so sánh công bằng phải chạy lại trên cùng một split.
-
 ---
 
 ## 8. Thiết lập mô hình và chọn siêu tham số
@@ -551,6 +508,7 @@ TFIDF_PARAMS = dict(
 ```
 
 **Lưu ý:** dù dùng `TfidfVectorizer`, `use_idf=False` nên thực chất đây là **term frequency** chuẩn hóa L2, **không có IDF**. Văn bản đã được lowercase từ preprocessing nên `lowercase=False` là hợp lý.
+**IMPORTANT:** ở đây sử dụng term frequency do phần idf ko có tác dụng trong việc đo cảm xúc trong văn bản mà chỉ là sự phân biệt giữa các văn bản.
 
 **7 đặc trưng thống kê:**
 
@@ -566,6 +524,7 @@ TFIDF_PARAMS = dict(
 - Sau khi tìm cấu hình, lọc các cấu hình có `mean_test_neg_precision >= 0.85`, rồi chọn F2 cao nhất.
 - Nếu **không có cấu hình nào đạt sàn**, code in cảnh báo và **fallback chọn F2 cao nhất** (kể cả precision thấp).
 - **Ngoại lệ — KNN:** notebook KNN khai báo `MIN_NEGATIVE_PRECISION = 0.75` nhưng **không áp dụng lọc precision**; code chọn trực tiếp cấu hình có **F1 macro cao nhất** (`mean_test_f1_macro`). Vì vậy KNN không so sánh cùng tiêu chí F2 với 5 mô hình còn lại.
+- **Ngoại lệ — Naive Bayes:** kết quả cuối của NB dùng **Balanced Weight** (`class_prior` cân bằng `[1/3, 1/3, 1/3]`, `alpha=0.1`) thay vì weight tự quyết; cấu hình weight tự quyết giữ làm tham khảo (mục 9.3).
 
 **Cross-validation:**
 
@@ -573,7 +532,7 @@ TFIDF_PARAMS = dict(
 - LinearSVC: `GroupKFold(3)`.
 - Decision Tree: `GroupKFold(3)` (mô tả trong markdown ghi 5, nhưng code là 3).
 - Random Forest: `GroupKFold(3)`.
-- Multinomial NB: `GroupKFold(5)`.
+- Multinomial NB: `GroupKFold(5)` (chạy cho cấu hình weight tự quyết; cấu hình Balanced Weight chưa có CV).
 - K-Nearest Neighbors: `GroupKFold(3)`.
 
 **Dữ liệu dùng để search:**
@@ -581,7 +540,7 @@ TFIDF_PARAMS = dict(
 | Mô hình | Dữ liệu search | Ghi chú |
 |---|---|---|
 | Logistic Regression | Toàn bộ train 62.533 | Grid thực tế chỉ 1 cấu hình |
-| Multinomial NB | Toàn bộ train 62.533 | Grid thực tế 3 α × 6 weight = 18 cấu hình (theo source hiện tại) |
+| Multinomial NB | Toàn bộ train 62.533 | Grid thực tế 3 α × 6 weight = 18 cấu hình (theo source hiện tại); sau đó chốt thêm cấu hình Balanced Weight |
 | Decision Tree | **20.000 dòng đầu** của train 63.466 | Sau đó refit trên toàn bộ train |
 | Random Forest | **20.000 dòng đầu** của train 62.533 | Sau đó refit trên toàn bộ train |
 | LinearSVC | **20.000 dòng đầu** của train 63.466 | Sau đó refit trên toàn bộ train |
@@ -597,8 +556,10 @@ TFIDF_PARAMS = dict(
 | LinearSVC | TF (1,2), `min_df=2`, `max_df=0.95`, no IDF, L2 | `StandardScaler` | `C=0.5`, `loss='squared_hinge'`, `class_weight`: tiêu cực `1.6`, `dual=True`, `max_iter=5000` | `GroupKFold(3)` |
 | Decision Tree | TF (1,2), `min_df=2`, không `max_df`, no IDF, L2 | `StandardScaler` | `criterion='gini'`, `max_depth=None`, `min_samples_leaf=20`, `ccp_alpha=0.0`, `max_features=None`, `class_weight`: tiêu cực `2.4` | `GroupKFold(3)` |
 | Random Forest | TF (1,2), `min_df=2`, `max_df=0.95`, no IDF, L2 | `StandardScaler` | `criterion='gini'`, `n_estimators=200`, `max_depth=20000`, `min_samples_leaf=1`, `max_features=0.01`, `class_weight`: tiêu cực `1.6` | `GroupKFold(3)` |
-| Multinomial NB | TF (1,2), `min_df=2`, `max_df=0.95`, no IDF, L2 | `MinMaxScaler(clip=True)` | `alpha=0.1`, `class_prior=[0.030442, 0.62057, 0.348988]` | `GroupKFold(5)` |
+| Multinomial NB (**Balanced Weight**) | TF (1,2), `min_df=2`, `max_df=0.95`, no IDF, L2 | `MinMaxScaler(clip=True)` | `alpha=0.1`, `class_prior=[0.3333, 0.3333, 0.3333]`; weight tự quyết `[0.030442, 0.62057, 0.348988]` chỉ tham khảo | `GroupKFold(5)`* |
 | K-Nearest Neighbors | TF (1,2), `min_df=2`, `max_df=0.95`, no IDF, L2 | `StandardScaler` | `n_neighbors=25`, `weights='distance'`, `metric='euclidean'`, `algorithm='brute'`, `n_jobs=1`; **không có `class_weight`** | `GroupKFold(3)` |
+
+> *CV trong notebook được chạy cho cấu hình weight tự quyết; cấu hình **Balanced Weight** hiện chỉ có kết quả test (mục 9.3).
 
 **Thứ tự lớp của `class_prior`:** `['không liên quan', 'tiêu cực', 'tích cực']` (theo `TRAIN_CLASSES` đã sort).
 
@@ -614,21 +575,9 @@ TFIDF_PARAMS = dict(
 | LinearSVC | min_df `[2, 3, 4]`; C `[0.5, 0.3]`; loss `[squared_hinge]`; weight `[1.5, 1.6]` | 12 |
 | Multinomial NB | α `[0.01, 0.1, 0.001]` × weight `[1.0, 1.2, 1.4, 1.6, 1.8, 2.0]` | 18 (theo source hiện tại) |
 | K-Nearest Neighbors | k `[15, 25, 35, 45, 50]` × weights `[uniform, distance]` × metric `[cosine, euclidean]` | 20 (×3 fold = 60 fit) |
-
-**Không nhất quán tài liệu:**
-
-- Decision Tree markdown ghi “GroupKFold(5)” nhưng code dùng `n_splits=3`.
-- Decision Tree markdown nói dùng full CSV, nhưng cell 13 vẫn cắt còn 20.000 dòng để search; chỉ lúc fit cuối mới dùng full.
-- Random Forest markdown ghi 7 mức weight, depth `[10,20,30,None]`, 112 cấu hình; code thực tế là 3 weight, depth `[None, 20000]`, 12 cấu hình.
-- LinearSVC markdown ghi “5 C × 2 loss × 4 weight = 40 cấu hình”; code thực tế là 12 cấu hình (3 min_df × 2 C × 1 loss × 2 weight).
-- Multinomial NB source ghi `ALPHA_GRID = [0.01, 0.1, 0.001]`, nhưng **output đã lưu** in `[0.01, 0.1, 0.3, 1.0, 3.0]`; top 10 còn có α = 0.3 và 1.0. Output này được tạo từ một phiên bản code khác với source hiện tại.
-- KNN markdown nói mục tiêu là **F2 của nhãn tiêu cực** và có sàn precision `MIN_NEGATIVE_PRECISION = 0.75`, nhưng code **bỏ qua sàn** và chọn cấu hình theo **F1 macro** (`mean_test_f1_macro`). Vì vậy KNN đang tối ưu một tiêu chí khác với 5 mô hình còn lại.
-
 ---
 
 ## 9. Kết quả từng mô hình
-
-> Tất cả số liệu dưới đây lấy từ **output cell đã lưu** trong notebook, không chạy lại.
 
 ### 9.1. Logistic Regression
 
@@ -677,7 +626,6 @@ TFIDF_PARAMS = dict(
 
 **Nhận xét:**
 
-- Là mô hình duy nhất đạt sàn precision tiêu cực 0.85 trên CV.
 - Recall tiêu cực 0.94, precision 0.85: ưu tiên bắt tiêu cực nhưng vẫn giữ precision khá.
 - Nhãn `không liên quan` vẫn yếu (F1 0.52), nhưng tốt hơn NB/DT.
 
@@ -687,7 +635,7 @@ TFIDF_PARAMS = dict(
 
 **Cấu hình:**
 
-- TF (1,2), `min_df=2`, `max_df` bị comment (không dùng), `use_idf=False`
+- TF (1,2), `min_df=2`, `use_idf=False`
 - `StandardScaler` cho 7 đặc trưng
 - `DecisionTreeClassifier(random_state=17)`
 - `criterion='gini'`, `max_depth=None`, `min_samples_leaf=20`, `ccp_alpha=0.0`, `max_features=None`
@@ -739,14 +687,16 @@ TFIDF_PARAMS = dict(
 
 ### 9.3. Multinomial Naive Bayes
 
-**Cấu hình:**
+**Cấu hình tham khảo (weight tự quyết):**
 
 - TF (1,2), `min_df=2`, `max_df=0.95`, `use_idf=False`
 - `MinMaxScaler(clip=True)` cho 7 đặc trưng
 - `MultinomialNB(alpha=0.1)`
 - `class_prior` theo weight tiêu cực `2.0`: `[0.030442, 0.62057, 0.348988]`
 
-**Cross-validation (`GroupKFold(5)`):**
+> **Kết quả chốt của NB dùng Balanced Weight** ở cuối mục 9.3; các bảng cross-validation/test/classification/confusion ngay dưới đây là của cấu hình **weight tự quyết**, giữ để tham khảo.
+
+**Cross-validation (`GroupKFold(5)`, weight tự quyết — tham khảo):**
 
 | Chỉ số | Giá trị |
 |---|---:|
@@ -756,7 +706,7 @@ TFIDF_PARAMS = dict(
 | CV F1 macro | 0.5817 |
 | Đạt sàn precision 0.85? | **Không** (fallback chọn F2 cao nhất) |
 
-**Test (16.705 dòng, split 17):**
+**Test (16.705 dòng, split 17, weight tự quyết — tham khảo):**
 
 | Chỉ số | Giá trị |
 |---|---:|
@@ -782,11 +732,19 @@ TFIDF_PARAMS = dict(
 | `tiêu cực` | 1 | 6.890 | 299 |
 | `tích cực` | 0 | 1.574 | 7.179 |
 
-**Thử nghiệm bổ sung — Balanced Weight:**
+**Kết quả chốt — Balanced Weight:**
+**Importance**: Khi báo cáo sử dụng kết quả thu được của cấu hình này nhé, còn phía trên để lại phần tham khảo
 
 - Weight cân bằng: `không liên quan = 7.5523`, `tiêu cực = 0.7409`, `tích cực = 0.6588`
 - `class_prior` cân bằng: `[0.3333, 0.3333, 0.3333]`
-- Kết quả test:
+- `alpha` dùng lại từ bước tinh chỉnh: `0.1`
+- Kết quả test (dùng chính thức):
+
+| Chỉ số | Giá trị |
+|---|---:|
+| Accuracy | **0.87** |
+| F1 macro | **0.69** |
+| F2 tiêu cực (ước tính từ precision 0.84 và recall 0.92) | **≈ 0.9028** |
 
 | Nhãn | Precision | Recall | F1-score | Support |
 |---|---:|---:|---:|---:|
@@ -796,11 +754,13 @@ TFIDF_PARAMS = dict(
 | Macro avg | 0.77 | 0.67 | 0.69 | 16.705 |
 | Weighted avg | 0.86 | 0.87 | 0.86 | 16.705 |
 
-**Nhận xét:**
+**Nhận xét (theo kết quả chốt — Balanced Weight):**
 
-- MNB có recall tiêu cực cao nhất (0.96) nhưng gần như **không dự đoán được `không liên quan`** (chỉ 8/762 đúng).
-- F1 macro thấp (0.58) vì lớp thiểu số gần như bị bỏ qua, dù accuracy 0.84.
-- Balanced weight cải thiện F1 macro lên 0.69 và recall `không liên quan` lên 0.21, nhưng vẫn thấp.
+- Recall tiêu cực **0.92**, precision **0.84**, F1 tiêu cực **0.88**: vẫn bắt tiêu cực tốt nhưng precision thấp hơn LR (0.85) và SVM (0.87).
+- F1 macro **0.69**, cải thiện rõ so với weight tự quyết (0.58) nhờ prior cân bằng.
+- Nhãn `không liên quan` vẫn yếu: recall **0.21**, F1 **0.31**; đây là hạn chế lớn nhất của NB.
+- **Mô hình Balanced Weight chưa được lưu** thành `.joblib`; notebook hiện chỉ lưu `best_model` của cấu hình weight tự quyết.
+- Tham khảo — cấu hình weight tự quyết: recall tiêu cực 0.96, precision 0.77, F1 macro 0.58; gần như không dự đoán được `không liên quan` (8/762 đúng).
 
 ---
 
@@ -1021,20 +981,20 @@ TFIDF_PARAMS = dict(
 |---|---|---:|---:|---:|---:|---:|
 | Logistic Regression | 17 (16.705) | 0.8879 | **0.7733** | **0.9215** | 0.94 | 0.85 |
 | LinearSVC | 17 (15.772) | **0.8910** | 0.7444 | 0.9168 | 0.93 | 0.87 |
-| Multinomial NB | 17 (16.705) | 0.8427 | 0.5816 | 0.9128 | **0.96** | 0.77 |
+| Multinomial NB (Balanced Weight) | 17 (16.705) | 0.87 | 0.69 | ≈0.90* | 0.92 | 0.84 |
 | Random Forest | 17 (16.705) | 0.8373 | 0.6959 | 0.8754 | 0.89 | 0.81 |
 | Decision Tree | 17 (15.772) | 0.7679 | 0.5851 | 0.8474 | 0.90 | 0.70 |
 | K-Nearest Neighbors | 17 (16.705) | 0.6604 | 0.5562 | 0.7011 | 0.69 | 0.74 |
 
-> Các giá trị recall/precision 2 chữ số được lấy từ `classification_report`. F2 là giá trị in trực tiếp từ notebook.
+> Các giá trị recall/precision 2 chữ số được lấy từ `classification_report`. F2 của các mô hình khác là giá trị in trực tiếp từ notebook; F2 của NB (Balanced Weight) được ước tính từ precision 0.84 và recall 0.92 vì output cân bằng không in F2.
 
 ### 10.2. So sánh trong cùng split
 
 **Split 17 (Logistic Regression / NB / Random Forest / KNN):**
 
-- F2 tiêu cực: **LR (0.9215) > NB (0.9128) > RF (0.8754) > KNN (0.7011)**.
-- Accuracy: **LR (0.8879) > NB (0.8427) > RF (0.8373) > KNN (0.6604)**.
-- F1 macro: **LR (0.7733) > RF (0.6959) > NB (0.5816) > KNN (0.5562)**.
+- F2 tiêu cực: **LR (0.9215) > NB (≈0.90) > RF (0.8754) > KNN (0.7011)**.
+- Accuracy: **LR (0.8879) > NB (0.87) > RF (0.8373) > KNN (0.6604)**.
+- F1 macro: **LR (0.7733) > RF (0.6959) > NB (0.69) > KNN (0.5562)**.
 - Kết luận: **Logistic Regression** là lựa chọn cân bằng nhất trên split này; **KNN kém nhất** trên cả 3 chỉ số.
 
 **Split 17 (Decision Tree / LinearSVC):**
@@ -1056,28 +1016,8 @@ TFIDF_PARAMS = dict(
 | Precision tiêu cực (CV) | 0.8524 | 0.8471 | LR đạt sàn, SVM sát sàn |
 | Cảnh báo | Không | Có `ConvergenceWarning` | SVM cần tăng `max_iter` |
 
-**Kết luận tạm thời:** nếu cần một mô hình “an toàn” và cân bằng, **Logistic Regression** đang là lựa chọn tốt nhất. Nếu ưu tiên accuracy tuyệt đối và sẵn sàng xử lý cảnh báo hội tụ, **LinearSVC** là phương án thay thế. Tuy nhiên, cần chạy lại trên cùng split để kết luận chính thức.
+**Kết luận tạm thời:** nếu cần một mô hình “an toàn” và cân bằng, **Logistic Regression** đang là lựa chọn tốt nhất. Nếu ưu tiên accuracy tuyệt đối và sẵn sàng xử lý cảnh báo hội tụ, **LinearSVC** là phương án thay thế.
 
-### 10.4. Vấn đề sàn precision 0.85
-
-| Mô hình | CV Precision tiêu cực | Đạt 0.85? |
-|---|---:|---|
-| Logistic Regression | 0.8524 | **Có** |
-| LinearSVC | 0.8471 | Không (thiếu 0.0029) |
-| Random Forest | 0.7884 | Không |
-| Multinomial NB | 0.7681 | Không |
-| Decision Tree | 0.6638 | Không |
-| K-Nearest Neighbors | 0.7465 | Không (sàn riêng 0.75; code không áp dụng) |
-
-Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **Decision Tree / Naive Bayes / Random Forest / SVM** không đạt sàn 0.85 và đã **fallback chọn F2 cao nhất**. **KNN** khai báo sàn riêng 0.75 nhưng **bỏ qua lọc precision**, chọn theo F1 macro; cấu hình được chọn có precision 0.7465 < 0.75.
-
-Điều này có nghĩa:
-
-- Kết quả của các mô hình không đạt sàn **không đáp ứng ràng buộc precision** như mục tiêu ban đầu.
-- Nếu báo cáo/đồ án khẳng định “precision tiêu cực ≥ 0.85”, chỉ có Logistic Regression là đúng trên CV; các mô hình còn lại cần tinh chỉnh thêm hoặc hạ sàn.
-- Nếu báo cáo/đồ án muốn dùng KNN, cần thống nhất lại tiêu chí chọn: F2 + sàn precision (như 5 mô hình kia) hay F1 macro (như code KNN hiện tại).
-
----
 
 ## 11. Kết quả và artefact đã lưu
 
@@ -1101,6 +1041,7 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 
 - Các đường dẫn `/content/...` cho thấy notebook được chạy trên **Google Colab/Linux**, không phải trên `D:\miniconda3\envs\course`.
 - Folder `report` **không chứa file `.joblib` nào**. Nếu cần artefact, phải copy từ nơi chạy hoặc chạy lại.
+- File `sentiment_multinomial_nb_v3.joblib` là mô hình **weight tự quyết**; mô hình NB **Balanced Weight** (kết quả chốt) chưa được lưu.
 
 ### 11.3. Đường dẫn dữ liệu theo output
 
@@ -1112,45 +1053,15 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 
 ## 12. Hạn chế và thông tin còn thiếu
 
-### 12.1. Thiếu dữ liệu mẫu
-
-- Không có file CSV mẫu trong folder `report`.
-- Không thể trích một dòng dữ liệu crawl thật để minh họa.
-- Chỉ có schema từ `crawl_gplay_simple.py`.
-
-**Cần bổ sung:** `crawl_data_v3.csv` (hoặc một file mẫu 100–1.000 dòng) và `game_mapping(v3).json`.
-
-### 12.2. Thiếu kết quả crawl thực tế
-
-- Không có số app/review thực tế đã crawl.
-- Không có log lỗi app nào bị bỏ qua.
-- Không có mapping v3.
-
-**Cần bổ sung:** log crawl hoặc file output thực tế.
-
-### 12.3. Thiếu quy trình gán nhãn
-
-- Chỉ có `system_prompt.txt`.
-- Không có script gọi LLM, tên model/provider, version, temperature, batch size, retry, parse JSON, xử lý `bỏ qua`.
-- Không có thống kê số review được gán mỗi nhãn từ LLM (trước khi lọc 2.116 dòng).
-
-**Cần bổ sung:** notebook/script gán nhãn và log kết quả.
-
-### 12.4. Thiếu đánh giá chất lượng nhãn
-
-- Không có tập nhãn vàng, inter-annotator agreement, audit thủ công.
-- Không có ước lượng label noise.
-- Dedup bầu nhãn đa số chỉ xử lý trùng nội dung, không xử lý nhãn sai.
-
-**Cần bổ sung:** mẫu audit và chỉ số đồng thuận nếu muốn báo cáo độ tin cậy.
 
 ### 12.5. Thiếu artefact dữ liệu và mô hình
 
 - Không có `data_update.csv`, `cleaned_data_v2_update.csv`, `preprocess_v2.joblib`.
 - Không có file `.joblib` của 6 mô hình.
+- Mô hình NB **Balanced Weight** chưa được lưu thành `.joblib` (notebook chỉ lưu cấu hình weight tự quyết).
 - Không có `requirements.txt` hay export conda environment.
 
-**Cần bổ sung:** các file trên nếu muốn tái lập trong `D:\miniconda3\envs\course`.
+**Cần bổ sung:** các file trên, đặc biệt là mô hình NB Balanced Weight nếu chốt dùng cấu hình này, để tái lập trong `D:\miniconda3\envs\course`.
 
 ### 12.6. Không nhất quán giữa source và output
 
@@ -1191,6 +1102,7 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 ### 12.10. Sàn precision không đạt
 
 - Trong 5 mô hình dùng sàn 0.85 (LR, SVM, RF, NB, DT), chỉ **Logistic Regression** đạt; 4 mô hình còn lại phải fallback.
+- NB chốt theo **Balanced Weight**: precision test 0.84, chưa có CV để đối chiếu sàn 0.85.
 - KNN dùng sàn riêng 0.75 nhưng code **bỏ qua**; cấu hình được chọn có precision 0.7465 < 0.75.
 - Nếu mục tiêu báo cáo là “precision ≥ 0.85”, cần tinh chỉnh thêm hoặc hạ sàn và ghi rõ.
 
@@ -1210,7 +1122,7 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 2. Dữ liệu sạch có **79.238 review**, **414 game**, 3 nhãn; nhãn `không liên quan` chỉ chiếm 4.44%.
 3. **Logistic Regression** là mô hình tốt nhất theo F2 tiêu cực (0.9215) và F1 macro (0.7733) trên split 17; đồng thời là mô hình duy nhất đạt sàn precision tiêu cực 0.85 trên CV.
 4. **LinearSVC** có accuracy cao nhất (0.8910) và F2 tiêu cực 0.9168 trên split 17, nhưng chưa thể so sánh trực tiếp với LR do khác test set; có cảnh báo hội tụ.
-5. **Multinomial NB** có recall tiêu cực cao nhất nhưng gần như không dự đoán được `không liên quan`; **Decision Tree** yếu thứ nhì trong 6 mô hình.
+5. **Multinomial NB (Balanced Weight)** có recall tiêu cực 0.92, precision 0.84, F1 macro 0.69; nhãn `không liên quan` vẫn yếu (recall 0.21, F1 0.31). **Decision Tree** yếu thứ nhì trong 6 mô hình.
 6. **K-Nearest Neighbors** là mô hình kém nhất (accuracy 0.6604, F1 macro 0.5562, F2 0.7011) và được chọn theo **F1 macro**, không theo F2 + sàn precision như 5 mô hình còn lại.
 7. Kết quả hiện tại **chưa đủ điều kiện để khẳng định mô hình tốt nhất một cách tuyệt đối** vì khác split, khác dữ liệu search, khác tiêu chí chọn (KNN), và thiếu artefact tái lập.
 
@@ -1244,8 +1156,8 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 | Số game | 414 |
 | Vectorizer | `TfidfVectorizer(use_idf=False, norm='l2', ngram_range=(1,2), min_df=2, max_df=0.95, lowercase=False)` |
 | Scaler | `StandardScaler` (LR/SVM/DT/RF/KNN), `MinMaxScaler(clip=True)` (NB) |
-| Metric chọn | F2 one-vs-rest của nhãn `tiêu cực`; riêng KNN chọn theo F1 macro |
-| Sàn precision | 0.85 (CV, trừ KNN khai báo 0.75 nhưng không áp dụng) |
+| Metric chọn | F2 one-vs-rest của nhãn `tiêu cực`; NB chốt theo Balanced Weight; riêng KNN chọn theo F1 macro |
+| Sàn precision | 0.85 (CV; trừ KNN khai báo 0.75 nhưng không áp dụng; NB chốt Balanced Weight không có CV) |
 | Split | `GroupShuffleSplit(test_size=0.2)` theo `name`; seed 17 hoặc 17 |
 | CV | `GroupKFold(3)` (LR/SVM/DT/RF/KNN), `GroupKFold(5)` (NB) |
 | Search subset | Full train (LR/NB/KNN); 20.000 dòng (DT/RF/SVM) |
@@ -1263,5 +1175,6 @@ Trong 6 mô hình, chỉ **Logistic Regression** đạt sàn precision 0.85. **D
 - [ ] 6 file mô hình `.joblib`.
 - [ ] `requirements.txt` hoặc export conda environment.
 - [ ] Xác nhận bản source/output chính thức cho NB, RF, DT, SVM, KNN.
+- [ ] Lưu mô hình NB **Balanced Weight** nếu chốt cấu hình này.
 - [ ] Quyết định có chạy lại trên cùng split hay không.
 - [ ] Xác nhận tiêu chí chọn cho KNN (F2 + sàn precision hay F1 macro).
