@@ -1,0 +1,141 @@
+\clearpage
+\section{Mô hình phân loại và thiết lập huấn luyện}
+
+Chương này trình bày nền tảng toán học của sáu thuật toán phân loại đại diện cho bốn họ phương pháp học máy (tuyến tính, xác suất, cây quyết định và dựa trên khoảng cách), đồng thời mô tả chi tiết đường ống xử lý đặc trưng và chiến lược chọn siêu tham số thống nhất cho toàn bộ thực nghiệm.
+
+\subsection{Cơ sở lý thuyết sáu thuật toán phân loại}
+
+\subsubsection{Hồi quy Logistic đa lớp (\textit{Logistic Regression})}
+
+Hồi quy Logistic đa lớp (\textit{Softmax Regression}) là mô hình tuyến tính xác suất có điều chuẩn $L_2$, rất phù hợp với ma trận văn bản thưa số chiều lớn. Với vectơ đặc trưng $x \in \mathbb{R}^D$ ($D = d + 7$) và $C = 3$ nhãn, mô hình ước lượng xác suất hậu nghiệm cho từng lớp $c \in \{1, \dots, C\}$ qua hàm softmax:
+\begin{equation}
+  P(y = c \mid x; W, b) = \frac{\exp(w_c^\top x + b_c)}{\sum_{k=1}^{C} \exp(w_k^\top x + b_k)}.
+\end{equation}
+Để ưu tiên phát hiện lớp tiêu cực trong dữ liệu mất cân bằng, hàm mất mát entropy chéo có điều chuẩn $L_2$ được gắn thêm trọng số lớp $\alpha_{y^{(i)}} > 0$:
+\begin{equation}
+  \mathcal{L}_{\text{LR}}(W, b) = \frac{1}{2}\sum_{c=1}^{C} \|w_c\|_2^2 - C_{\text{reg}} \sum_{i=1}^{N} \alpha_{y^{(i)}} \log P(y^{(i)} \mid x^{(i)}; W, b),
+\end{equation}
+trong đó $C_{\text{reg}} > 0$ là hệ số nghịch đảo của cường độ điều chuẩn (\texttt{C}).
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Huấn luyện nhanh trên ma trận thưa, kháng đa cộng tuyến giữa các n-gram nhờ điều chuẩn $L_2$, trả về phân bố xác suất tin cậy phục vụ giải thích trọng số từ khóa và thiết lập ngưỡng quyết định.
+  \item \textbf{Hạn chế:} Ranh giới quyết định có dạng siêu phẳng tuyến tính, chưa tự động mô hình hóa các tương tác phi tuyến bậc cao nếu không có thêm bigram hoặc đặc trưng kết hợp.
+\end{itemize}
+
+\subsubsection{Máy vector hỗ trợ tuyến tính (\textit{LinearSVC})}
+
+\textit{LinearSVC} triển khai bộ phân loại Máy vector hỗ trợ tuyến tính trên thư viện LIBLINEAR \cite{fan2008liblinear}, tìm siêu phẳng tối đa hóa lề phân tách trong không gian n-gram nhiều chiều. Theo chiến lược một-đối-tất-cả (\textit{one-vs-rest}), với từng lớp $c$, mô hình học cặp tham số $(w_c, b_c)$ bằng cách cực tiểu hóa hàm mất mát bản lề bình phương (\textit{squared hinge loss}) có điều chuẩn $L_2$ và trọng số lớp $\alpha_y$:
+\begin{equation}
+  \mathcal{L}_{\text{SVC}}(w_c, b_c) = \frac{1}{2}\|w_c\|_2^2 + C_{\text{reg}} \sum_{i=1}^{N} \alpha_{y_c^{(i)}} \max\left(0,\; 1 - y_c^{(i)}(w_c^\top x^{(i)} + b_c)\right)^2,
+\end{equation}
+với $y_c^{(i)} \in \{+1, -1\}$. Khác với Logistic Regression tối ưu log-likelihood trên toàn bộ mẫu, LinearSVC chỉ chịu phạt bởi các điểm vi phạm vùng lề an toàn ($y_c^{(i)}(w_c^\top x^{(i)} + b_c) < 1$), giúp tập trung mạnh vào các bình luận khó phân tách ở vùng biên cảm xúc.
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Khả năng phân tách tốt trên không gian văn bản thưa chiều cao; thời gian huấn luyện tăng tuyến tính theo số mẫu.
+  \item \textbf{Hạn chế:} Không xuất trực tiếp xác suất hậu nghiệm (\texttt{predict\_\allowbreak proba}) và có thể phát sinh cảnh báo chưa hội tụ nếu thang đo đặc trưng hoặc số vòng lặp tối đa chưa đủ lớn.
+\end{itemize}
+
+\subsubsection{Phân loại Bayes ngây thơ đa thức (\textit{Multinomial Naive Bayes})}
+
+\textit{Multinomial Naive Bayes} (MNB) là mô hình sinh xác suất kinh điển cho phân loại văn bản \cite{mccallum1998comparison}, giả định các thành phần đặc trưng $x_j \ge 0$ độc lập có điều kiện khi biết nhãn lớp $y = c$. Với xác suất tiên nghiệm $\pi_c = P(y = c)$, quy tắc quyết định theo định lý Bayes có dạng:
+\begin{equation}
+  \hat{y}(x) = \arg\max_{c \in \mathcal{Y}} \left[ \log \pi_c + \sum_{j=1}^{D} x_j \log \hat{\theta}_{cj} \right], \qquad
+  \hat{\theta}_{cj} = \frac{N_{cj} + \alpha}{N_c + \alpha D},
+\end{equation}
+trong đó $N_{cj} = \sum_{i: y^{(i)}=c} x_j^{(i)}$, $N_c = \sum_{j=1}^{D} N_{cj}$ và $\alpha > 0$ là hệ số làm trơn Laplace/Lidstone tránh xác suất bằng $0$ cho từ hiếm.
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Huấn luyện cực nhanh (chỉ một lượt cộng dồn ma trận), tiêu thụ bộ nhớ thấp và nhạy với các từ khóa cảm xúc tần suất cao.
+  \item \textbf{Hạn chế:} Bắt buộc đầu vào không âm ($x_j \ge 0$), đòi hỏi chuẩn hóa bảy đặc trưng thống kê qua \texttt{MinMax\allowbreak Scaler(clip=True)}. Đồng thời, giả định độc lập giữa unigram và bigram dễ bị vi phạm, còn tiên nghiệm $\pi_c$ lệch mạnh có thể khiến mô hình bỏ rơi lớp thiểu số \texttt{không liên quan}.
+\end{itemize}
+
+\subsubsection{Cây quyết định (\textit{Decision Tree})}
+
+Cây quyết định phân chia đệ quy không gian đặc trưng thành các vùng rời rạc theo ngưỡng đơn biến $x_j \le \tau$ tại mỗi nút trong. Với nút $m$ chứa tập mẫu $\mathcal{Q}_m$ có trọng số lớp $\alpha_c$, thuật toán chọn cặp $(j, \tau)$ tối đa hóa mức giảm độ tạp chất Gini có trọng số:
+\begin{equation}
+  G(\mathcal{Q}_m) = 1 - \sum_{c=1}^{C} p_{mc}^2, \qquad
+  p_{mc} = \frac{\sum_{i \in \mathcal{Q}_m,\, y^{(i)}=c} \alpha_c}{\sum_{i \in \mathcal{Q}_m} \alpha_{y^{(i)}}}.
+\end{equation}
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Nắm bắt tự nhiên các luật kết hợp phi tuyến giữa bảy đặc trưng bề mặt và từ khóa nổi bật; dễ diễn giải đường đi quyết định.
+  \item \textbf{Hạn chế:} Phép chia song song trục tọa độ kém hiệu quả khi đối diện hàng nghìn chiều n-gram thưa (đa số bình luận không chứa từ khóa ở gốc cây nên dồn vào một nhánh lớn), dễ quá khớp và nhạy cảm với trọng số lớp lớn.
+\end{itemize}
+
+\subsubsection{Rừng ngẫu nhiên (\textit{Random Forest})}
+
+Rừng ngẫu nhiên \cite{breiman2001random} giảm phương sai của cây đơn lẻ bằng cách tổ hợp $T$ cây quyết định huấn luyện song song trên các mẫu bootstrap (bagging), kết hợp lấy ngẫu nhiên một tập con gồm $\lfloor \text{max\_features} \cdot D \rfloor$ đặc trưng ứng viên tại mỗi nút tách. Dự đoán cuối cùng lấy trung bình phân phối xác suất của $T$ cây:
+\begin{equation}
+  \hat{P}(y = c \mid x) = \frac{1}{T}\sum_{t=1}^{T} \hat{P}_t(y = c \mid x).
+\end{equation}
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Giảm đáng kể phương sai so với một cây đơn lẻ; khai thác tốt tương tác phi tuyến giữa bảy đặc trưng thống kê và các n-gram phổ biến.
+  \item \textbf{Hạn chế:} Trên ma trận văn bản hàng chục nghìn chiều và $62.574$ dòng huấn luyện, chi phí thời gian huấn luyện và dung lượng lưu trữ tăng gần tuyến tính theo số cây $T$.
+\end{itemize}
+
+\subsubsection{$K$ láng giềng gần nhất (\textit{K-Nearest Neighbors})}
+
+\textit{K-Nearest Neighbors} (KNN) là thuật toán phi tham số theo cơ chế ``học lười'': giai đoạn huấn luyện chỉ lưu ma trận đặc trưng, còn khi dự đoán mẫu mới $x$, mô hình tìm tập $\mathcal{N}_K(x)$ gồm $K$ điểm gần nhất theo khoảng cách Euclid $d(x, x^{(i)}) = \|x - x^{(i)}\|_2$ và gán nhãn theo biểu quyết có trọng số nghịch đảo khoảng cách.
+\begin{itemize}
+  \item \textbf{Ưu điểm:} Không áp đặt giả định phân phối tham số; phù hợp làm mốc đối chứng phi tuyến cục bộ.
+  \item \textbf{Hạn chế:} Chịu tác động nặng nề của lời nguyền số chiều trong không gian văn bản thưa (khoảng cách Euclid bị chi phối bởi các vectơ câu ngắn gần gốc tọa độ). Ngoài ra, \texttt{KNeighbors\allowbreak Classifier} trong \texttt{scikit-learn} \cite{pedregosa2011scikit} không hỗ trợ \texttt{class\_weight} và có chi phí suy luận cao.
+\end{itemize}
+
+\subsection{Thiết lập đường ống đặc trưng và quy trình huấn luyện}
+
+\subsubsection{Phân tách dữ liệu theo nhóm trò chơi}
+
+Để đánh giá trung thực năng lực dự báo trên các trò chơi hoàn toàn mới, toàn bộ $79.291$ bản ghi sạch được chia theo cột \texttt{name} bằng \texttt{Group\allowbreak Shuffle\allowbreak Split(\allowbreak test\_\allowbreak size=0.2, \allowbreak random\_\allowbreak state=17)} trong \texttt{scikit-learn} \cite{pedregosa2011scikit}. Cả sáu mô hình dùng chung một tập phân tách (Bảng~\ref{tab:train_test_split}), bảo đảm $0$ trò chơi trùng lặp và $0$ bình luận trùng lặp giữa tập Train và Test.
+
+\begin{table}[!htbp]
+\centering
+\caption{Phân tách và phân bố nhãn giữa tập Train và Test (\texttt{random\_\allowbreak state=17})}
+\label{tab:train_test_split}
+\renewcommand{\arraystretch}{1.2}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{Y r r r r r r}
+\toprule
+\textbf{Tập dữ liệu} & \textbf{Tổng mẫu} & \textbf{Tỷ lệ} & \texttt{tích cực} & \texttt{tiêu cực} & \texttt{K. liên quan} & \textbf{Game trùng} \\
+\midrule
+Train (Huấn luyện) & 62.574 & 78,92\% & 31.655 & 28.138 & 2.781 & 0 \\
+Test (Kiểm tra) & 16.717 & 21,08\% & 8.758 & 7.191 & 768 & 0 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsubsection{Kiến trúc biến đổi đặc trưng kết hợp (\texttt{ColumnTransformer})}
+
+Mỗi đường ống huấn luyện sử dụng \texttt{Column\allowbreak Transformer} để ghép song song hai nhánh xử lý thành một ma trận đặc trưng hợp nhất trước khi đưa vào bộ phân loại:
+\begin{itemize}
+  \item \textbf{Nhánh văn bản (\texttt{content}):} Sử dụng \texttt{Tfidf\allowbreak Vectorizer} với \texttt{ngram\_\allowbreak range=(1, 2)}, \texttt{max\_df=0.95} (riêng Decision Tree không đặt \texttt{max\_df}), \texttt{min\_df=2} (riêng LinearSVC dùng \texttt{min\_df=4}), \texttt{lowercase=False} (do văn bản đã chuẩn hóa chữ thường ở bước tiền xử lý), chuẩn hóa vectơ \texttt{norm='l2'} và đặt \textbf{\texttt{use\_idf=False}}. Việc tắt thành phần IDF xuất phát từ bản chất đồng nhất miền của bài toán: trọng số IDF vốn giảm nhẹ các từ xuất hiện rộng rãi để phân biệt chủ đề tài liệu, nhưng trong bình luận trò chơi, những từ mang tải cảm xúc phổ quát như \textit{good}, \textit{fun}, \textit{crash} hay \textit{not} lại xuất hiện với tần suất rất cao ở phần lớn đánh giá. Giữ nguyên tần suất từ chuẩn hóa $L_2$ (\textit{Term Frequency}) bảo toàn trọn vẹn cường độ biểu đạt cảm xúc.
+  \item \textbf{Nhánh thống kê (7 đặc trưng bề mặt):} Chuẩn hóa bằng \texttt{Standard\allowbreak Scaler} cho năm mô hình LR, LinearSVC, DT, RF và KNN; riêng Multinomial Naive Bayes dùng \texttt{MinMax\allowbreak Scaler(clip=True)} để bảo đảm toàn bộ giá trị sau chuẩn hóa nằm trong $[0, 1]$, thỏa mãn điều kiện đầu vào không âm của mô hình đa thức.
+\end{itemize}
+
+\subsubsection{Chiến lược chọn siêu tham số và cấu hình cuối cùng}
+
+Quá trình tìm kiếm siêu tham số áp dụng kiểm định chéo phân nhóm theo trò chơi (\texttt{GroupKFold(3)} cho LR, LinearSVC, DT, RF, KNN và \texttt{GroupKFold(5)} cho cấu hình tham khảo của MNB), tối đa hóa $\overline{F}_{2,\text{neg}}$ dưới ràng buộc ngưỡng sàn $\overline{P}_{\text{neg}} \ge 0{,}85$ (kèm dự phòng lấy $F_{2,\text{neg}}$ cao nhất nếu không cấu hình nào đạt sàn). Do giới hạn thời gian tính toán, Decision Tree, Random Forest và LinearSVC tìm kiếm lưới trên $20.000$ dòng đầu của tập Train rồi huấn luyện lại (\textit{refit}) trên toàn bộ $62.574$ dòng; LR, MNB và KNN tìm kiếm trên toàn tập Train. Cần lưu ý hai ngoại lệ thiết lập: KNN chọn trực tiếp theo $\text{Macro-}F_1$ cao nhất (do thiếu \texttt{class\_weight}), còn kết quả chính thức của Multinomial NB áp dụng \textbf{Balanced Weight} (\texttt{class\_\allowbreak prior=[1/3, 1/3, 1/3]}, $\alpha = 0{,}1$) để khắc phục tình trạng bỏ rơi lớp \texttt{không liên quan}. Bảng~\ref{tab:final_configs} tổng hợp cấu hình cuối cùng của cả sáu mô hình.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cấu hình cuối cùng của sáu mô hình phân loại cảm xúc}
+\label{tab:final_configs}
+\renewcommand{\arraystretch}{1.22}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|L{2.7cm}|L{3.4cm}|L{2.9cm}|Y|}
+\hline
+\textbf{Mô hình} & \textbf{Biểu diễn văn bản} & \textbf{Scaler 7 đặc trưng} & \textbf{Siêu tham số bộ phân loại} \\
+\hline
+Logistic Regression & TF $(1,2)$, \texttt{min\_df=2}, \texttt{max\_df=0.95}, \texttt{l2} & \texttt{Standard\allowbreak Scaler} & \texttt{C=5.0}, \texttt{max\_iter=2000}, \texttt{class\_weight}: tiêu cực \texttt{2.2}, còn lại \texttt{1.0} \\
+\hline
+LinearSVC & TF $(1,2)$, \texttt{min\_df=4}, \texttt{max\_df=0.95}, \texttt{l2} & \texttt{Standard\allowbreak Scaler} & \texttt{C=0.3}, \texttt{loss='squared\_\allowbreak hinge'}, \texttt{dual=True}, \texttt{max\_iter=5000}, trọng số tiêu cực \texttt{1.6} \\
+\hline
+Multinomial NB (Balanced) & TF $(1,2)$, \texttt{min\_df=2}, \texttt{max\_df=0.95}, \texttt{l2} & \texttt{MinMax\allowbreak Scaler} (\texttt{clip=True}) & \texttt{alpha=0.1}, \texttt{class\_prior=\allowbreak [1/3, 1/3, 1/3]} \\
+\hline
+Random Forest & TF $(1,2)$, \texttt{min\_df=2}, \texttt{max\_df=0.95}, \texttt{l2} & \texttt{Standard\allowbreak Scaler} & \texttt{criterion='gini'}, \texttt{n\_\allowbreak estimators=200}, \texttt{max\_\allowbreak depth=None}, \texttt{min\_\allowbreak samples\_\allowbreak leaf=1}, \texttt{max\_\allowbreak features=0.01}, trọng số \texttt{1.6} \\
+\hline
+Decision Tree & TF $(1,2)$, \texttt{min\_df=2}, không \texttt{max\_df}, \texttt{l2} & \texttt{Standard\allowbreak Scaler} & \texttt{criterion='gini'}, \texttt{max\_\allowbreak depth=None}, \texttt{min\_\allowbreak samples\_\allowbreak leaf=20}, \texttt{ccp\_\allowbreak alpha=0.0}, \texttt{max\_\allowbreak features=None}, trọng số \texttt{2.4} \\
+\hline
+K-Nearest Neighbors & TF $(1,2)$, \texttt{min\_df=2}, \texttt{max\_df=0.95}, \texttt{l2} & \texttt{Standard\allowbreak Scaler} & \texttt{n\_\allowbreak neighbors=15}, \texttt{weights='distance'}, \texttt{metric='euclidean'}, \texttt{algorithm='brute'} \\
+\hline
+\end{tabularx}
+}
+\end{table}

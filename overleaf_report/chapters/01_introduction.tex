@@ -1,0 +1,105 @@
+\clearpage
+\section{Giới thiệu và mô tả bài toán}
+
+\subsection{Bối cảnh và động lực}
+
+Trên các cửa hàng ứng dụng di động như Google Play, mỗi trò chơi phổ biến tiếp nhận hàng nghìn đến hàng trăm nghìn lượt bình luận mỗi tháng. Luồng phản hồi tự nhiên này chứa đựng nhiều tín hiệu vận hành giá trị nhưng thường bị trộn lẫn: người chơi có thể vừa dành lời khen cho đồ họa hoặc cốt truyện, vừa phản ánh các sự cố kỹ thuật nghiêm trọng như lỗi văng ứng dụng (\textit{crash}), treo màn hình, giật lag, mất tiến trình tài khoản, cơ chế ép nạp tiền (\textit{pay-to-win}) hoặc tần suất quảng cáo gây gián đoạn trải nghiệm. Việc đọc và phân loại thủ công toàn bộ khối lượng bình luận tiêu tốn nhiều nhân lực và dễ bỏ sót các đợt bùng phát lỗi mới ngay sau mỗi bản cập nhật \cite{maalej2015bug,guzman2014users}.
+
+Điểm xuất phát nghiệp vụ của bài toán không nằm ở việc phân loại đồng đều mọi sắc thái cảm xúc chung chung, mà hướng trực tiếp tới đội ngũ phát triển và vận hành trò chơi. Trong bối cảnh sản phẩm, chi phí của hai loại sai lầm phân loại hoàn toàn bất đối xứng: nếu hệ thống gắn nhầm một lời khen sang nhóm cần kiểm tra, kỹ sư vận hành chỉ tốn thêm ít thời gian đối chiếu ngắn; ngược lại, nếu hệ thống bỏ sót một phản hồi tiêu cực chứa báo cáo lỗi nghiêm trọng hoặc làn sóng bất mãn của cộng đồng, sự cố có thể kéo dài qua nhiều chu kỳ phát hành, làm suy giảm tỷ lệ giữ chân người dùng và điểm xếp hạng trên cửa hàng ứng dụng. Do đó, toàn bộ hệ thống học máy trong nghiên cứu này được thiết kế xoay quanh mục tiêu ưu tiên phát hiện chặt chẽ lớp phản hồi tiêu cực, đồng thời duy trì độ chính xác cảnh báo đủ tin cậy để hỗ trợ công tác bảo trì trò chơi.
+
+\subsection{Mô tả bài toán và tổng quan hệ thống}
+
+Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học máy có giám sát hoàn chỉnh, tiếp nhận văn bản bình luận thô bằng tiếng Anh của người chơi trên Google Play và phân loại vào một trong ba nhãn ngữ nghĩa: \texttt{tích cực}, \texttt{tiêu cực} hoặc \texttt{không liên quan}. Nguồn dữ liệu được thu thập từ ba bảng xếp hạng trò chơi thị trường Hoa Kỳ, đi qua hai tầng lọc trùng lặp, quy chuẩn gán nhãn thuần văn bản không dựa vào điểm sao, chuỗi tiền xử lý chuyên biệt miền trò chơi và trích xuất bảy đặc trưng thống kê bề mặt trước khi huấn luyện và đánh giá sáu thuật toán phân loại. Hình~\ref{fig:pipeline_overview} minh họa kiến trúc tổng thể gồm tám giai đoạn của hệ thống.
+
+% --- SƠ ĐỒ TỔNG QUAN QUY TRÌNH (CHỈ SỬA CHỮ BÊN TRONG DẤU NGOẶC NHỌN NẾU CẦN) ---
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.6cm,
+  box/.style={
+    rectangle, rounded corners=3pt, draw=black!75, line width=0.6pt,
+    fill=blue!6, text width=3.3cm, minimum height=1.32cm,
+    align=center, font=\scriptsize
+  },
+  stage/.style={
+    rectangle, rounded corners=3pt, draw=teal!80!black, line width=0.6pt,
+    fill=teal!8, text width=3.3cm, minimum height=1.32cm,
+    align=center, font=\scriptsize
+  },
+  deploy/.style={
+    rectangle, rounded corners=3pt, draw=red!65!black, line width=0.6pt,
+    fill=red!6, text width=3.3cm, minimum height=1.32cm,
+    align=center, font=\scriptsize
+  },
+  arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=black!75}
+]
+  \node[box] (crawl) {\textbf{1. Thu thập dữ liệu}\\Google Play Top Charts\\(\texttt{crawl\_gplay\_simple.py})};
+  \node[box, right=of crawl] (dedup1) {\textbf{2. Lọc trùng tầng 1}\\Chuẩn hóa L1 mức thô\\(\texttt{filter\_duplicate\_}\\\texttt{content.py})};
+  \node[box, right=of dedup1] (label) {\textbf{3. Gán nhãn dữ liệu}\\Quy tắc 4 nhãn, giữ 3 nhãn\\(\texttt{system\_prompt.txt})};
+  \node[stage, right=of label] (prep) {\textbf{4. Tiền xử lý \& Đặc trưng}\\SymSpell, POS, Lemma\\+ 7 đặc trưng thống kê};
+
+  \node[stage, below=0.85cm of prep] (dedup2) {\textbf{5. Lọc trùng tầng 2}\\Bầu nhãn đa số \& gán tay\\(79.291 mẫu / 414 game)};
+  \node[stage, left=of dedup2] (split) {\textbf{6. Phân tách dữ liệu}\\ \texttt{GroupShuffleSplit}\\Theo tên game (80/20)};
+  \node[deploy, left=of split] (train) {\textbf{7. Huấn luyện \& Chọn}\\TF ($L_2$) + Scaler + 6 mô hình\\Tối ưu $F_2$ lớp \texttt{tiêu cực}};
+  \node[deploy, left=of train] (gradio) {\textbf{8. Đóng gói suy luận}\\Chốt chặn Guard + Gradio\\(\texttt{inference/app.py})};
+
+  \draw[arr] (crawl) -- (dedup1);
+  \draw[arr] (dedup1) -- (label);
+  \draw[arr] (label) -- (prep);
+  \draw[arr] (prep) -- (dedup2);
+  \draw[arr] (dedup2) -- (split);
+  \draw[arr] (split) -- (train);
+  \draw[arr] (train) -- (gradio);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc tổng thể quy trình thu thập, xử lý, huấn luyện và triển khai phân loại cảm xúc bình luận trò chơi.}
+\label{fig:pipeline_overview}
+\end{figure}
+
+\subsection{Mô hình hóa toán học}
+
+\subsubsection{Dạng bài toán}
+
+Bài toán thuộc lớp học có giám sát cho phân loại đa lớp (\textit{multi-class classification}) trên dữ liệu hỗn hợp gồm văn bản ngắn và đặc trưng bảng định lượng. Với tập dữ liệu huấn luyện gồm $N$ cặp quan sát $\mathcal{D} = \{(t^{(i)}, y^{(i)})\}_{i=1}^{N}$, hệ thống cần học một ánh xạ phân loại $f: \mathcal{X} \rightarrow \mathcal{Y}$ có khả năng tổng quát hóa tốt sang các trò chơi hoàn toàn mới chưa từng xuất hiện trong tập huấn luyện.
+
+\subsubsection{Biểu diễn đầu vào}
+
+Mỗi bình luận thô $t^{(i)}$ được biến đổi đồng thời qua hai nhánh xử lý để tạo thành một vectơ đặc trưng ghép $x^{(i)} \in \mathbb{R}^{d+7}$:
+\begin{equation}
+  x^{(i)} = \begin{bmatrix} x_{\text{TF}}^{(i)} \\[4pt] \tilde{x}_{\text{stat}}^{(i)} \end{bmatrix} \in \mathbb{R}^{d+7},
+\end{equation}
+trong đó $x_{\text{TF}}^{(i)} \in \mathbb{R}^{d}$ là vectơ biểu diễn tần suất từ (\textit{Term Frequency}) trên không gian từ điển n-gram $(1, 2)$ đã chuẩn hóa theo chuẩn $L_2$ (bỏ thành phần nghịch đảo tần suất tài liệu IDF), và $\tilde{x}_{\text{stat}}^{(i)} \in \mathbb{R}^{7}$ là vectơ gồm $7$ đặc trưng thống kê bề mặt trích xuất từ chuỗi văn bản gốc trước khi chuẩn hóa chữ thường và loại bỏ dấu câu, sau đó được đưa về thang đo phù hợp với từng họ thuật toán phân loại.
+
+\subsubsection{Không gian nhãn đầu ra}
+
+Tập nhãn huấn luyện và suy luận của mô hình học máy gồm đúng $C = 3$ lớp rời rạc:
+\begin{equation}
+  \mathcal{Y} = \{\texttt{không liên quan},\; \texttt{tiêu cực},\; \texttt{tích cực}\}.
+\end{equation}
+Trong bộ quy chuẩn gán nhãn ban đầu còn có nhãn thứ tư là \texttt{bỏ qua} dùng để lọc các bình luận không phải tiếng Anh hoặc trộn ngôn ngữ không đọc hiểu được; toàn bộ bản ghi mang nhãn này được loại bỏ trước khi bước vào khâu tiền xử lý và huấn luyện.
+
+\subsection{Mục tiêu hệ thống và độ đo đánh giá}
+
+Trên tập kiểm tra $\mathcal{D}_{\text{test}}$ gồm $M$ mẫu, mỗi bộ phân loại tạo ra ma trận nhầm lẫn kích thước $3 \times 3$. Coi lớp \texttt{tiêu cực} là lớp dương mục tiêu trong đánh giá một-đối-tất-cả (\textit{one-vs-rest}), gọi $TP_{\text{neg}}$, $FP_{\text{neg}}$ và $FN_{\text{neg}}$ lần lượt là số mẫu tiêu cực dự đoán đúng, số mẫu thuộc hai lớp còn lại bị dự đoán nhầm sang tiêu cực và số mẫu tiêu cực thực tế bị bỏ sót. Độ chính xác (\textit{Precision}) và độ phủ (\textit{Recall}) của lớp tiêu cực được xác định bởi:
+\begin{equation}
+  P_{\text{neg}} = \frac{TP_{\text{neg}}}{TP_{\text{neg}} + FP_{\text{neg}}}, \qquad
+  R_{\text{neg}} = \frac{TP_{\text{neg}}}{TP_{\text{neg}} + FN_{\text{neg}}}.
+\end{equation}
+
+Để phản ánh đúng yêu cầu ưu tiên phát hiện phản hồi tiêu cực, nghiên cứu chọn chỉ số $F_\beta$ với $\beta = 2$ cho riêng lớp \texttt{tiêu cực} làm thước đo tối ưu chính:
+\begin{equation}
+  F_{2,\text{neg}} = (1 + \beta^2) \cdot \frac{P_{\text{neg}} \cdot R_{\text{neg}}}{\beta^2 \cdot P_{\text{neg}} + R_{\text{neg}}} = \frac{5 \cdot P_{\text{neg}} \cdot R_{\text{neg}}}{4 \cdot P_{\text{neg}} + R_{\text{neg}}}.
+\end{equation}
+Do hệ số $\beta = 2$, độ phủ $R_{\text{neg}}$ được gán trọng số cao gấp bốn lần độ chính xác $P_{\text{neg}}$, buộc quá trình chọn mô hình phạt nặng các trường hợp bỏ sót khiếu nại. Tuy nhiên, nếu chỉ tối đa hóa $F_{2,\text{neg}}$ một cách tự do, mô hình có xu hướng đẩy quá nhiều bình luận tích cực sang lớp tiêu cực. Để kiểm soát tỷ lệ cảnh báo giả, quy trình tìm siêu tham số áp đặt ngưỡng sàn độ chính xác tối thiểu trên kiểm định chéo (\textit{cross-validation}):
+\begin{equation}
+  \max_{\theta \in \Theta}\; \overline{F}_{2,\text{neg}}(\theta) \quad \text{với điều kiện} \quad \overline{P}_{\text{neg}}(\theta) \ge 0{,}85.
+\end{equation}
+Nếu không cấu hình $\theta$ nào trong lưới thử nghiệm đạt ngưỡng sàn $0{,}85$, bộ chọn ghi nhận cảnh báo và kích hoạt cơ chế dự phòng (\textit{fallback}) bằng cách lấy cấu hình đạt $\overline{F}_{2,\text{neg}}$ cao nhất.
+
+Bên cạnh $F_{2,\text{neg}}$, hai chỉ số bổ trợ được theo dõi xuyên suốt nhằm đánh giá hiệu năng toàn cục và khả năng phân tách lớp thiểu số \texttt{không liên quan}:
+\begin{equation}
+  \text{Accuracy} = \frac{1}{M}\sum_{c \in \mathcal{Y}} TP_c, \qquad
+  \text{Macro-}F_1 = \frac{1}{|\mathcal{Y}|}\sum_{c \in \mathcal{Y}} \frac{2 \cdot P_c \cdot R_c}{P_c + R_c}.
+\end{equation}
+Trong đó, $\text{Macro-}F_1$ lấy trung bình cộng không trọng số giữa ba lớp, giúp phát hiện kịp thời trường hợp mô hình bỏ rơi hoàn toàn lớp thiểu số để chạy theo độ chính xác tổng thể.

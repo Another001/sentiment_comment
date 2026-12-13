@@ -1,0 +1,151 @@
+\clearpage
+\section{Tiền xử lý văn bản, đặc trưng và phân tích dữ liệu (EDA)}
+
+\subsection{Chuỗi tiền xử lý văn bản chuyên biệt miền trò chơi}
+
+Toàn bộ công đoạn làm sạch văn bản sau gán nhãn, chuẩn hóa ngôn ngữ, trích xuất đặc trưng thống kê và lọc trùng tầng 2 được thực hiện thống nhất trong sổ tay \texttt{sentiment\_\allowbreak features\_\allowbreak v2.ipynb}, xuất ra tệp dữ liệu sạch \texttt{cleaned\_\allowbreak data\_\allowbreak v2\_\allowbreak update.csv}. Do đánh giá trò chơi trên Google Play chứa nhiều tiếng lóng, viết tắt thông tục, kéo dài ký tự biểu cảm và thuật ngữ chuyên ngành (\textit{gacha}, \textit{p2w}, \textit{nerf}, \textit{laggy}), hàm \texttt{preprocess\_\allowbreak text} chuẩn hóa từng bình luận qua tám bước tuần tự:
+\begin{enumerate}
+  \item \textbf{Chuyển chữ thường và chuẩn hóa dấu nháy:} Đưa toàn bộ chuỗi về chữ thường và quy đổi dấu nháy đơn cong (\texttt{U+2019}) về dấu nháy thẳng \texttt{'}.
+  \item \textbf{Co gọn ký tự lặp biểu cảm:} Rút gọn chuỗi có từ ba ký tự giống nhau trở lên về hai ký tự bằng biểu thức \texttt{re.sub(r'(.)\textbackslash 1\{2,\}', r'\textbackslash 1\textbackslash 1', text)} (ví dụ \texttt{sooooo} $\rightarrow$ \texttt{soo}), vừa giữ sắc thái nhấn mạnh vừa tránh phình to từ điển.
+  \item \textbf{Mở rộng dạng viết tắt:} Chuyển đổi $41$ cặp phủ định và rút gọn phổ biến về dạng đầy đủ (như \texttt{isn't} $\rightarrow$ \texttt{is not}, \texttt{don't} $\rightarrow$ \texttt{do not}, \texttt{can't} $\rightarrow$ \texttt{can not}), bảo toàn trọn vẹn từ phủ định \texttt{not} cho bước sinh bigram.
+  \item \textbf{Tách từ (\textit{tokenization}):} Sử dụng mẫu \texttt{[a-z0-9]+(?:'[a-z]+)?} để giữ nguyên các thuật ngữ ghép chữ và số quen thuộc như \texttt{p2w}, \texttt{f2p} hay chỉ số phiên bản.
+  \item \textbf{Sửa chính tả an toàn bằng SymSpell \cite{garbe2012symspell}:} Áp dụng từ điển tần suất tiếng Anh (\texttt{frequency\_\allowbreak dictionary\_\allowbreak en\_\allowbreak 82\_\allowbreak 765.txt}) với khoảng cách chỉnh sửa tối đa bằng $1$ (\texttt{SPELL\_\allowbreak MAX\_\allowbreak EDIT\_\allowbreak DISTANCE = 1}) kèm ba lớp bảo vệ nhằm tránh sửa nhầm thuật ngữ game: (i) bỏ qua mọi từ chứa chữ số hoặc có độ dài $\le 2$; (ii) giữ nguyên $56$ từ khóa trong \texttt{MANUAL\_\allowbreak WHITELIST} (\texttt{gacha}, \texttt{p2w}, \texttt{f2p}, \texttt{devs}, \texttt{nerf}, \texttt{buff}, \texttt{laggy}, \texttt{buggy}, \texttt{paywall}, \texttt{microtransaction}) cùng mọi từ xuất hiện từ $5$ lần trở lên (\texttt{AUTO\_\allowbreak WHITELIST\_\allowbreak MIN\_\allowbreak COUNT = 5}); (iii) chỉ thay bằng gợi ý tần suất cao nhất khi từ chưa xuất hiện trong từ điển gốc.
+  \item \textbf{Bảo toàn từ dừng (\textit{stopwords}):} Khác với các quy trình phân loại chủ đề thông thường, mã nguồn \textbf{chủ đích giữ lại toàn bộ từ dừng}. Trong phân tích cảm xúc bình luận trò chơi, các từ như \texttt{so}, \texttt{but}, \texttt{not}, \texttt{no}, \texttt{too} đóng vai trò quyết định để biểu đạt mức độ và mệnh đề tương phản (ví dụ \textit{``fun game but too many ads''}); việc xóa từ dừng làm đảo ngược hoặc mờ nhạt ngữ nghĩa cảm xúc.
+  \item \textbf{Gán nhãn từ loại và đưa về dạng gốc:} Gán nhãn từ loại bằng \texttt{nltk.pos\_tag}, ánh xạ về bốn nhóm danh từ, động từ, tính từ, trạng từ rồi chuẩn hóa từ gốc bằng \texttt{WordNet\allowbreak Lemmatizer} trong NLTK \cite{bird2009natural}.
+  \item \textbf{Hậu xử lý và bảo vệ quyền riêng tư (PII):} Loại bỏ mọi ký tự ngoài tập \texttt{[a-z0-9]} phát sinh sau lemmatization, ghép chuỗi bằng khoảng trắng đơn và xóa hoàn toàn hai cột định danh cá nhân \texttt{userName}, \texttt{userImage}.
+\end{enumerate}
+
+\subsection{Lọc trùng tầng 2 và thống kê làm sạch dữ liệu}
+
+Sau khi chuẩn hóa ngôn ngữ, nhiều bình luận ban đầu chỉ khác nhau về lỗi chính tả, chữ viết hoa hoặc dấu câu trở thành giống hệt nhau trên cột \texttt{content\_\allowbreak processed}. Nhằm loại bỏ nhiễu trùng lặp ẩn này, bước lọc trùng tầng 2 xử lý theo ba quy tắc: giữ $1$ bản ghi đại diện nếu các bản trùng cùng nhãn; áp dụng bỏ phiếu đa số giữ nhãn chiếm ưu thế nếu khác nhãn; và loại tạm các trường hợp hòa phiếu ra tệp riêng để rà soát thủ công. Bảng~\ref{tab:cleaning_summary} tổng kết biến động quy mô dữ liệu qua toàn bộ quy trình làm sạch.
+
+\begin{table}[!htbp]
+\centering
+\caption{Thống kê biến động số lượng bản ghi qua các bước làm sạch và lọc trùng tầng 2}
+\label{tab:cleaning_summary}
+\renewcommand{\arraystretch}{1.2}
+{\small
+\begin{tabularx}{\textwidth}{Y r}
+\toprule
+\textbf{Giai đoạn xử lý} & \textbf{Số lượng bản ghi} \\
+\midrule
+Tổng số bản ghi sau gán nhãn sơ bộ & 86.945 \\
+Loại bản ghi ngoài 3 nhãn hợp lệ (chủ yếu nhãn \texttt{bỏ qua}) & $-2.117$ \\
+Số bình luận hợp lệ ban đầu (trước làm sạch văn bản) & 84.828 \\
+Loại bản ghi trở thành chuỗi rỗng sau tiền xử lý & $-688$ \\
+Số bản ghi còn lại trước lọc trùng tầng 2 & 84.140 \\
+Loại do trùng \texttt{content\_\allowbreak processed} (lưu tại \texttt{removed\_\allowbreak records.csv}) & $-4.786$ \\
+Loại tạm do hòa phiếu nhãn (lưu tại \texttt{removed\_\allowbreak records.csv}) & $-117$ \\
+Số bản ghi sau lọc trùng tự động tầng 2 & 79.237 \\
+Bổ sung từ rà soát thủ công (\texttt{mannual\_\allowbreak label\_\allowbreak same\_\allowbreak label.csv}, sau gộp trùng) & $+54$ \\
+\midrule
+\textbf{Tổng số bản ghi trong tập sạch cuối (\texttt{cleaned\_\allowbreak data\_\allowbreak v2\_\allowbreak update.csv})} & \textbf{79.291} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\designinsight{Quá trình lọc hai tầng thu gọn dữ liệu từ $86.945$ xuống còn $79.291$ bình luận sạch thuộc $414$ trò chơi, loại bỏ hoàn toàn các bình luận ngoại ngữ, chuỗi rỗng và $4.903$ bản sao hoặc ca hòa phiếu ở tầng 2. Trong số $117$ dòng hòa phiếu được kiểm tra thủ công, $109$ dòng hợp lệ sau khi gộp trùng nội dung đã bổ sung lại $54$ bản ghi nhất quán cho tập dữ liệu cuối (khớp chính xác giữa $79.237$ và $79.291$ bản ghi).}
+
+\subsection{Trích xuất bảy đặc trưng thống kê bề mặt}
+
+Song song với văn bản đã làm sạch, quy trình trích xuất thêm bảy đặc trưng định lượng trực tiếp từ chuỗi văn bản gốc (\texttt{content\_\allowbreak original}) trước khi hạ chữ thường hoặc xóa dấu câu. Cách làm này bảo toàn tín hiệu hành vi biểu cảm như độ dài bài viết, tần suất dấu chấm than, chữ số phiên bản và từ viết hoa toàn bộ để nhấn mạnh thái độ bức xúc. Định nghĩa và thống kê mô tả trên toàn bộ $79.291$ mẫu được tổng hợp trong Bảng~\ref{tab:stat_features_unified}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Định nghĩa và thống kê mô tả bảy đặc trưng bề mặt trên văn bản gốc ($N = 79.291$)}
+\label{tab:stat_features_unified}
+\renewcommand{\arraystretch}{1.2}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|L{4.8cm}|Y|r|r|r|}
+\hline
+\textbf{Tên đặc trưng} & \textbf{Phương pháp tính trên \texttt{content\_\allowbreak original}} & \textbf{TB} & \textbf{TV} & \textbf{Max} \\
+\hline
+\texttt{word\_count} & Số từ khớp \texttt{[A-Za-z]+\allowbreak (?:\allowbreak ['\textbackslash u2019]\allowbreak [A-Za-z]+)?|\allowbreak \textbackslash d+} & 23,18 & 13,0 & 439 \\
+\hline
+\texttt{character\_\allowbreak count} & Tổng số ký tự (gồm khoảng trắng và dấu câu) & 121,26 & 67,0 & 2.659 \\
+\hline
+\texttt{average\_\allowbreak word\_\allowbreak length} & Trung bình độ dài mỗi từ (bằng $0{,}0$ nếu rỗng) & 4,23 & 4,1 & 20,5 \\
+\hline
+\texttt{stopwords\_\allowbreak count} & Số từ viết thường thuộc \texttt{ENGLISH\_\allowbreak STOP\_\allowbreak WORDS} & 11,64 & 6,0 & 198 \\
+\hline
+\texttt{special\_\allowbreak characters\_\allowbreak count} & Số ký tự không phải chữ cái, chữ số hoặc khoảng trắng & 3,66 & 2,0 & 492 \\
+\hline
+\texttt{numeric\_\allowbreak values\_\allowbreak count} & Tổng số chữ số (\texttt{char.isdigit()}) xuất hiện trong chuỗi & 0,60 & 0,0 & 39 \\
+\hline
+\texttt{uppercase\_\allowbreak words\_\allowbreak count} & Số từ toàn chữ cái độ dài $> 1$ và viết hoa hoàn toàn & 0,38 & 0,0 & 90 \\
+\hline
+\end{tabularx}
+}
+\begin{flushleft}
+\footnotesize\textit{Ghi chú:} TB: Trung bình; TV: Trung vị; Max: Giá trị lớn nhất. Độ lệch chuẩn tương ứng của bảy đặc trưng lần lượt là $24{,}35$; $128{,}68$; $0{,}92$; $13{,}31$; $6{,}29$; $1{,}72$ và $2{,}56$.
+\end{flushleft}
+\end{table}
+
+\subsection{Phân tích thăm dò dữ liệu (EDA)}
+
+\subsubsection{Phân bố biến mục tiêu và tính mất cân bằng lớp}
+
+Trên tập dữ liệu sạch gồm $79.291$ bình luận, tỷ trọng giữa ba lớp thể hiện sự chênh lệch rõ rệt (Hình~\ref{fig:label_dist}): lớp \texttt{tích cực} chiếm $40.413$ mẫu ($50{,}97\%$), lớp \texttt{tiêu cực} chiếm $35.329$ mẫu ($44{,}56\%$) và lớp \texttt{không liên quan} chỉ có $3.549$ mẫu ($4{,}48\%$). Khi phân tách theo nhóm trò chơi với tỷ lệ $80/20$ (\texttt{random\_\allowbreak state=17}), phân phối lớp ở cả tập Train ($62.574$ mẫu) và tập Test ($16.717$ mẫu) đều giữ ổn định quanh mức $50{,}6\% \text{--} 52{,}4\%$ cho lớp tích cực và $43{,}0\% \text{--} 45{,}0\%$ cho lớp tiêu cực.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig03_label_distribution.png}
+\caption{Phân bố ba nhãn cảm xúc trên toàn tập dữ liệu sạch (trái) và đối chiếu tỷ trọng lớp giữa tập Train/Test chia theo trò chơi (phải).}
+\label{fig:label_dist}
+\end{figure}
+
+\designinsight{Hai lớp chính \texttt{tích cực} và \texttt{tiêu cực} tương đối cân bằng, nhưng lớp \texttt{không liên quan} chỉ chiếm $4{,}48\%$. Nếu huấn luyện các bộ phân loại bằng trọng số đồng đều mà không điều chỉnh \texttt{class\_weight} hoặc tiên nghiệm \texttt{class\_prior}, mô hình rất dễ bỏ qua lớp thiểu số này và làm giảm mạnh chỉ số $\text{Macro-}F_1$.}
+
+\subsubsection{Đối chiếu chéo điểm sao và nhãn cảm xúc văn bản}
+
+Một giả định phổ biến trong khai phá dữ liệu ứng dụng là đồng nhất $1\text{--}2$ sao với cảm xúc tiêu cực và $4\text{--}5$ sao với cảm xúc tích cực. Để kiểm chứng, Hình~\ref{fig:score_vs_label} lập bảng chéo toàn bộ $79.291$ bản ghi giữa điểm sao (\texttt{score}) và nhãn văn bản đã gán.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig04_score_vs_label.png}
+\caption{Cơ cấu phần trăm nhãn cảm xúc theo điểm sao (trái) và ma trận số lượng mẫu tuyệt đối giữa điểm sao và nhãn văn bản (phải).}
+\label{fig:score_vs_label}
+\end{figure}
+
+Kết quả đối chiếu chỉ ra độ lệch rất lớn nếu dùng điểm sao làm nhãn thay thế: ngay tại mức $5$ sao tồn tại tới $2.867$ bình luận \texttt{tiêu cực} ($7{,}3\%$) và $2.590$ bình luận \texttt{không liên quan} ($6{,}6\%$); ở mức $4$ sao, tỷ lệ bình luận \texttt{tiêu cực} lên tới $33{,}5\%$ ($2.418$ mẫu); đặc biệt tại mức $3$ sao, có tới $4.390$ bình luận mang nội dung \texttt{tiêu cực} ($74{,}6\%$) so với chỉ $1.323$ bình luận \texttt{tích cực} ($22{,}5\%$).
+
+\designinsight{Mức $3$ sao và $4$ sao tập trung nhiều góp ý lỗi kỹ thuật hoặc đánh giá lưng chừng mang tính tiêu cực, trong khi mức $5$ sao lại tập trung phần lớn các bình luận ngoài lề ($2.590 / 3.549$ mẫu \texttt{không liên quan}). Kết quả này khẳng định quy chuẩn gán nhãn thuần văn bản của Chương~2 là bắt buộc để bảo toàn tín hiệu khiếu nại thực tế.}
+
+\subsubsection{Phân phối độ dài bình luận theo nhãn}
+
+Thống kê trên cột \texttt{content} sau tiền xử lý cho thấy độ dài bình luận lệch phải mạnh: trung bình đạt $23{,}65$ từ (độ lệch chuẩn $24{,}84$), trung vị $13$ từ, tứ phân vị trải từ $6$ đến $32$ từ và giá trị cực đại đạt $442$ từ (Hình~\ref{fig:review_length}). Phân tách theo nhãn cho thấy bình luận \texttt{tiêu cực} dài hơn đáng kể so với bình luận \texttt{tích cực} và \texttt{không liên quan} do người chơi thường mô tả chi tiết lỗi hoặc nguyên nhân bất mãn.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig05_review_length.png}
+\caption{Phân phối độ dài bình luận sau tiền xử lý cắt tại phân vị $99$ (trái) và phân phối độ dài logarit theo từng nhãn cảm xúc (phải).}
+\label{fig:review_length}
+\end{figure}
+
+\subsubsection{Hồ sơ chuẩn hóa bảy đặc trưng bề mặt}
+
+Hình~\ref{fig:stat_features_profile} trực quan hóa hồ sơ trung bình chuẩn hóa ($Z$-score) của bảy đặc trưng bề mặt trích xuất từ văn bản gốc theo từng lớp cảm xúc. Bình luận \texttt{tiêu cực} mang giá trị chuẩn hóa dương trên gần như toàn bộ các chiều độ dài và nhấn mạnh: trung bình $31{,}92$ từ ($167{,}30$ ký tự), $16{,}38$ từ dừng, $4{,}79$ ký tự đặc biệt và $0{,}57$ từ viết hoa toàn bộ; trong khi bình luận \texttt{tích cực} chỉ dài trung bình $16{,}98$ từ và lớp \texttt{không liên quan} rất ngắn với $6{,}86$ từ và $3{,}02$ từ dừng.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.81\textwidth]{figures/fig06_stat_features_by_label.png}
+\caption{Hồ sơ trung bình chuẩn hóa ($Z$-score) của bảy đặc trưng thống kê bề mặt theo ba nhãn cảm xúc.}
+\label{fig:stat_features_profile}
+\end{figure}
+
+\designinsight{Biên độ độ dài dao động rất rộng từ $1$ đến $442$ từ đòi hỏi chuẩn hóa vectơ tần suất từ theo chuẩn $L_2$ (\texttt{norm='l2'}) để các bài phê bình dài không lấn át toàn bộ biên độ. Đồng thời, sự phân hóa rõ rệt giữa ba nhãn trên Hình~\ref{fig:stat_features_profile} khẳng định giá trị bổ sung của bảy đặc trưng bề mặt khi ghép vào không gian n-gram.}
+
+\subsubsection{Phân bố mật độ bình luận trên 414 trò chơi và tổng kết EDA}
+
+Tập dữ liệu sạch bao phủ $414$ trò chơi khác nhau với trung bình $191{,}5$ bình luận mỗi trò chơi (trung vị $202{,}5$; nhỏ nhất $2$; lớn nhất $372$). Hình~\ref{fig:games_dist} thể hiện phân bố hai đỉnh quanh mốc $\sim 130$ và $\sim 280$ bình luận, phản ánh hai ngưỡng thu thập $150$ và $400$ đặt theo lượt tải ở Chương~2, cùng $10$ trò chơi đóng góp nhiều mẫu nhất như \textit{Fate/Grand Order (English)} ($372$), \textit{True Skate} ($370$) hay \textit{GODDESS OF VICTORY: NIKKE} ($361$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.81\textwidth]{figures/fig07_games_distribution.png}
+\caption{Phân bố mật độ bình luận trên $414$ trò chơi (trái) và $10$ trò chơi có số lượng bình luận sạch cao nhất (phải).}
+\label{fig:games_dist}
+\end{figure}
+
+Tổng hợp kết quả EDA rút ra bốn quyết định thiết kế trực tiếp cho giai đoạn mô hình hóa: (1) dùng trọng số lớp hoặc tiên nghiệm cân bằng để xử lý lớp thiểu số \texttt{không liên quan} ($4{,}48\%$); (2) tách Train/Test và kiểm định chéo bắt buộc theo nhóm cột \texttt{name} bằng \texttt{Group\allowbreak Shuffle\allowbreak Split} và \texttt{GroupKFold} nhằm ngăn rò rỉ từ vựng tên riêng của từng trò chơi; (3) chuẩn hóa $L_2$ vectơ tần suất từ và giữ nguyên từ dừng phủ định/tương phản; (4) ghép thêm bảy đặc trưng thống kê bề mặt vào ma trận đặc trưng hợp nhất.

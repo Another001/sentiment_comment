@@ -1,0 +1,147 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==================== THÔNG TIN NHÓM (SỬA TẠI ĐÂY) ====================
+\newcommand{\GroupName}{Nhóm XX}                    % <--- SỬA TÊN NHÓM
+\newcommand{\AdvisorName}{[Họ và tên Giảng viên]}   % <--- SỬA TÊN GIẢNG VIÊN
+
+\input{preamble}
+
+\begin{document}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+% ==============================================================================
+% TRANG 1: TRANG BÌA (CHUẨN KHUNG VIỀN ĐÔI HUST / SOICT)
+% ==============================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.2pt]
+    ($(current page.north west)+(1.5cm,-1.5cm)$)
+    rectangle
+    ($(current page.south east)+(-1.5cm,1.5cm)$);
+  \draw[line width=0.5pt]
+    ($(current page.north west)+(1.68cm,-1.68cm)$)
+    rectangle
+    ($(current page.south east)+(-1.68cm,1.68cm)$);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{0.15cm}
+  {\large Hanoi University of Science and Technology}\\[0.15cm]
+  {\normalsize SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY}\\[0.15cm]
+  {\normalsize *******************}
+
+  \vspace{0.7cm}
+  \includegraphics[width=3.2cm]{figures/logo_hust.png}
+
+  \vspace{0.7cm}
+  {\Large\textbf{REPORT}}\\[0.35cm]
+  {\large\textbf{\GroupName}}
+
+  \vspace{0.6cm}
+  {\Large\textbf{Sentiment Classification of Google Play Game Reviews}}\\[0.2cm]
+  {\Large\textbf{Using Machine Learning}}\\[0.25cm]
+  {\large\textbf{(Prioritizing Negative Player Feedback Detection)}}
+
+  \vspace{0.7cm}
+  {\normalsize Môn học: Nhập môn Học máy và khai phá dữ liệu}
+
+  \vspace{0.9cm}
+  % <--- SỬA HỌ TÊN & MSSV TẠI ĐÂY
+  \begin{tabular}{L{6.0cm} L{3.2cm}}
+    \textbf{Authors:} & \textbf{Student IDs:} \\[0.15cm]
+    [Họ và tên thành viên 1] & [MSSV 1] \\[0.1cm]
+    [Họ và tên thành viên 2] & [MSSV 2] \\[0.1cm]
+    [Họ và tên thành viên 3] & [MSSV 3] \\[0.1cm]
+    [Họ và tên thành viên 4] & [MSSV 4] \\[0.1cm]
+    [Họ và tên thành viên 5] & [MSSV 5] \\
+  \end{tabular}
+
+  \vfill
+  {\normalsize \textbf{Giảng viên hướng dẫn:} \AdvisorName}
+  \vspace*{0.3cm}
+\end{center}
+\clearpage
+
+% ==============================================================================
+% TRANG 2: BẢNG PHÂN CÔNG CÔNG VIỆC
+% ==============================================================================
+\setcounter{page}{2}
+\input{chapters/00_task_assignment}
+\clearpage
+
+% ==============================================================================
+% TRANG 3-4: MỤC LỤC (3 CẤP ĐỒNG BỘ MẪU BÁO CÁO)
+% ==============================================================================
+\setcounter{tocdepth}{3}
+\tableofcontents
+\clearpage
+
+% ==============================================================================
+% NỘI DUNG CHÍNH (6 CHƯƠNG GỌN NHẸ, DỄ CHIA NHÓM CHỈNH SỬA)
+% ==============================================================================
+\input{chapters/01_introduction}
+\input{chapters/02_dataset_labeling}
+\input{chapters/03_preprocessing_eda}
+\input{chapters/04_models_methodology}
+\input{chapters/05_experiments_demo}
+\input{chapters/06_conclusion}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO
+% ==============================================================================
+\clearpage
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{9}
+
+\bibitem{pedregosa2011scikit}
+F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel, M.~Blondel, P.~Prettenhofer, R.~Weiss, V.~Dubourg, J.~Vanderplas, A.~Passos, D.~Cournapeau, M.~Brucher, M.~Perrot, and \'E.~Duchesnay,
+``Scikit-learn: Machine Learning in Python,''
+\textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{fan2008liblinear}
+R.-E.~Fan, K.-W.~Chang, C.-J.~Hsieh, X.-R.~Wang, and C.-J.~Lin,
+``LIBLINEAR: A Library for Large Linear Classification,''
+\textit{Journal of Machine Learning Research}, vol.~9, pp.~1871--1874, 2008.
+
+\bibitem{breiman2001random}
+L.~Breiman,
+``Random Forests,''
+\textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+
+\bibitem{mccallum1998comparison}
+A.~McCallum and K.~Nigam,
+``A Comparison of Event Models for Naive Bayes Text Classification,''
+in \textit{AAAI-98 Workshop on Learning for Text Categorization}, pp.~41--48, 1998.
+
+\bibitem{bird2009natural}
+S.~Bird, E.~Klein, and E.~Loper,
+\textit{Natural Language Processing with Python: Analyzing Text with the Natural Language Toolkit}.
+O'Reilly Media, 2009.
+
+\bibitem{garbe2012symspell}
+W.~Garbe,
+``SymSpell: 1 Million Times Faster Spelling Correction \& Fuzzy Search through Symmetric Delete Spelling Correction Algorithm,''
+GitHub Repository, 2012.
+
+\bibitem{maalej2015bug}
+W.~Maalej and H.~Nabil,
+``Bug Report, Feature Request, or Simply Praise? On Automatically Classifying App Reviews,''
+in \textit{Proc. IEEE 23rd International Requirements Engineering Conference (RE)}, pp.~116--125, 2015.
+
+\bibitem{guzman2014users}
+E.~Guzman and W.~Maalej,
+``How Do Users Like This Feature? A Fine Grained Sentiment Analysis of App Reviews,''
+in \textit{Proc. IEEE 22nd International Requirements Engineering Conference (RE)}, pp.~153--162, 2014.
+
+\bibitem{abid2019gradio}
+A.~Abid, A.~Abdalla, A.~Abid, D.~Khan, A.~Alfozan, and J.~Zou,
+``Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild,''
+in \textit{ICML Workshop on Human in the Loop Learning}, 2019.
+
+\end{thebibliography}
+
+\end{document}
