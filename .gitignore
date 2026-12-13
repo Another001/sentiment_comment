@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+**/flagged/
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+
+# Model quá giới hạn 100 MB của GitHub (tạo lại qua inference/train_and_save.py)
+sentiment_random_forest_v3.joblib
+
+# Logs & OS
+*.log
+.env*.local
+.DS_Store
+Thumbs.db

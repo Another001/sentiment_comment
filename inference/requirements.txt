@@ -1,0 +1,7 @@
+gradio
+joblib
+nltk
+numpy
+pandas
+scikit-learn
+symspellpy

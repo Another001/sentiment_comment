@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/workspace.css";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-positive-mark: var(--sig-positive);
+  --color-positive-ink: var(--ink-positive);
+  --color-positive-bg: var(--bg-positive);
+  --color-positive-border: var(--border-positive);
+
+  --color-negative-mark: var(--sig-negative);
+  --color-negative-ink: var(--ink-negative);
+  --color-negative-bg: var(--bg-negative);
+  --color-negative-border: var(--border-negative);
+
+  --color-warning-mark: var(--sig-warning);
+  --color-warning-ink: var(--ink-warning);
+  --color-warning-bg: var(--bg-warning);
+  --color-warning-border: var(--border-warning);
+
+  --color-info-mark: var(--sig-info);
+  --color-info-ink: var(--ink-info);
+  --color-info-bg: var(--bg-info);
+  --color-info-border: var(--border-info);
+
+  --color-neutral-mark: var(--sig-neutral);
+  --color-neutral-ink: var(--ink-neutral);
+  --color-neutral-bg: var(--bg-neutral);
+  --color-neutral-border: var(--border-neutral);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    caret-color: var(--sig-info);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--bg-info);
+    color: var(--ink-info);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sig-info);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  table,
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}

@@ -1,0 +1,97 @@
+/* GameReview Sentiment Desk — Calibrated Editorial Slate Dark & Broadsheet Light Design Tokens
+ * Tabler / Linear-inspired structured hierarchy, zero neon glow.
+ */
+
+:root,
+[data-theme="dark"] {
+  /* Calibrated Slate Dark Surfaces */
+  --bg-canvas: #0d1117;
+  --bg-surface: #151b23;
+  --bg-subtle: #1c232e;
+  --border-hairline: rgba(240, 246, 252, 0.09);
+  --border-strong: rgba(240, 246, 252, 0.17);
+
+  /* Ink Hierarchy */
+  --text-primary: #f0f6fc;
+  --text-secondary: #b1bac4;
+  --text-muted: #8b949e;
+
+  /* Semantic & Sentiment Signal Palette */
+  --sig-neutral: #8b949e;
+  --sig-positive: #0d9488;
+  --sig-negative: #ef4444;
+  --sig-warning: #f59e0b;
+  --sig-info: #3b82f6;
+
+  --ink-positive: #2dd4bf;
+  --bg-positive: rgba(13, 148, 136, 0.14);
+  --border-positive: rgba(45, 212, 191, 0.28);
+
+  --ink-negative: #f87171;
+  --bg-negative: rgba(239, 68, 68, 0.14);
+  --border-negative: rgba(248, 113, 113, 0.28);
+
+  --ink-warning: #fbbf24;
+  --bg-warning: rgba(245, 158, 11, 0.14);
+  --border-warning: rgba(251, 191, 36, 0.28);
+
+  --ink-info: #60a5fa;
+  --bg-info: rgba(59, 130, 246, 0.14);
+  --border-info: rgba(96, 165, 250, 0.30);
+
+  --ink-neutral: #b1bac4;
+  --bg-neutral: rgba(240, 246, 252, 0.06);
+  --border-neutral: rgba(240, 246, 252, 0.11);
+
+  /* Spacing & Radii */
+  --radius-badge: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+[data-theme="light"] {
+  /* Broadsheet Crisp Light Surfaces */
+  --bg-canvas: #f6f8fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-hairline: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Ink Hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Semantic & Sentiment Signal Palette */
+  --sig-neutral: #64748b;
+  --sig-positive: #0d9488;
+  --sig-negative: #dc2626;
+  --sig-warning: #d97706;
+  --sig-info: #2563eb;
+
+  --ink-positive: #0f766e;
+  --bg-positive: #f0fdfa;
+  --border-positive: #99f6e4;
+
+  --ink-negative: #b91c1c;
+  --bg-negative: #fef2f2;
+  --border-negative: #fecaca;
+
+  --ink-warning: #92400e;
+  --bg-warning: #fffbeb;
+  --border-warning: #fde68a;
+
+  --ink-info: #1d4ed8;
+  --bg-info: #eff6ff;
+  --border-info: #bfdbfe;
+
+  --ink-neutral: #475569;
+  --bg-neutral: #f1f5f9;
+  --border-neutral: #e2e8f0;
+}
