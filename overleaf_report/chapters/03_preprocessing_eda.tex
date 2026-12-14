@@ -89,14 +89,14 @@ Song song với văn bản đã làm sạch, quy trình trích xuất thêm bả
 
 Trên tập dữ liệu sạch gồm $79.291$ bình luận, tỷ trọng giữa ba lớp thể hiện sự chênh lệch rõ rệt (Hình~\ref{fig:label_dist}): lớp \texttt{tích cực} chiếm $40.413$ mẫu ($50{,}97\%$), lớp \texttt{tiêu cực} chiếm $35.329$ mẫu ($44{,}56\%$) và lớp \texttt{không liên quan} chỉ có $3.549$ mẫu ($4{,}48\%$). Khi phân tách theo nhóm trò chơi với tỷ lệ $80/20$ (\texttt{random\_\allowbreak state=17}), phân phối lớp ở cả tập Train ($62.574$ mẫu) và tập Test ($16.717$ mẫu) đều giữ ổn định quanh mức $50{,}6\% \text{--} 52{,}4\%$ cho lớp tích cực và $43{,}0\% \text{--} 45{,}0\%$ cho lớp tiêu cực.
 
+\designinsight{Hai lớp chính \texttt{tích cực} và \texttt{tiêu cực} tương đối cân bằng, nhưng lớp \texttt{không liên quan} chỉ chiếm $4{,}48\%$. Nếu huấn luyện các bộ phân loại bằng trọng số đồng đều mà không điều chỉnh \texttt{class\_weight} hoặc tiên nghiệm \texttt{class\_prior}, mô hình rất dễ bỏ qua lớp thiểu số này và làm giảm mạnh chỉ số $\text{Macro-}F_1$.}
+
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig03_label_distribution.png}
 \caption{Phân bố ba nhãn cảm xúc trên toàn tập dữ liệu sạch (trái) và đối chiếu tỷ trọng lớp giữa tập Train/Test chia theo trò chơi (phải).}
 \label{fig:label_dist}
 \end{figure}
-
-\designinsight{Hai lớp chính \texttt{tích cực} và \texttt{tiêu cực} tương đối cân bằng, nhưng lớp \texttt{không liên quan} chỉ chiếm $4{,}48\%$. Nếu huấn luyện các bộ phân loại bằng trọng số đồng đều mà không điều chỉnh \texttt{class\_weight} hoặc tiên nghiệm \texttt{class\_prior}, mô hình rất dễ bỏ qua lớp thiểu số này và làm giảm mạnh chỉ số $\text{Macro-}F_1$.}
 
 \subsubsection{Đối chiếu chéo điểm sao và nhãn cảm xúc văn bản}
 

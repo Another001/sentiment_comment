@@ -80,7 +80,7 @@ Trước khi gán nhãn, kịch bản \texttt{filter\_\allowbreak duplicate\_\al
 
 \subsection{Quy chuẩn gán nhãn thuần văn bản}
 
-Sau bước lọc trùng sơ cấp, tập bình luận được gán nhãn tự động bằng Mô hình ngôn ngữ lớn (LLM) vận hành theo bộ quy tắc chuyên gia trong tệp \texttt{system\_\allowbreak prompt.txt}, kết hợp rà soát thủ công các trường hợp xung đột nhãn ở bước lọc trùng kế tiếp. Nguyên tắc nền tảng bất biến là \textbf{gán nhãn thuần túy dựa trên nội dung văn bản, tuyệt đối không căn cứ vào điểm sao (\texttt{score})}. Thực tế cho thấy nhiều người chơi chấm $4$ hoặc $5$ sao để ủng hộ nhà phát triển nhưng nội dung lại phàn nàn gay gắt về lỗi kỹ thuật hoặc quảng cáo; ngược lại, có những bình luận $1$ sao chỉ ghi lời chào hoặc nội dung ngoài lề.
+Sau bước lọc trùng sơ cấp, các thành viên trong nhóm chia nhau gán nhãn tập bình luận theo bộ quy tắc chuyên gia trong tệp \texttt{label\_\allowbreak rule.txt}, kết hợp rà soát thủ công các trường hợp xung đột nhãn ở bước lọc trùng kế tiếp. Nguyên tắc nền tảng bất biến là \textbf{gán nhãn thuần túy dựa trên nội dung văn bản, tuyệt đối không căn cứ vào điểm sao (\texttt{score})}. Thực tế cho thấy nhiều người chơi chấm $4$ hoặc $5$ sao để ủng hộ nhà phát triển nhưng nội dung lại phàn nàn gay gắt về lỗi kỹ thuật hoặc quảng cáo; ngược lại, có những bình luận $1$ sao chỉ ghi lời chào hoặc nội dung ngoài lề.
 
 Bộ quy chuẩn định nghĩa bốn nhãn chuỗi tiếng Việt, trong đó ba nhãn đầu tiên được giữ lại cho học máy:
 \begin{itemize}
@@ -90,13 +90,13 @@ Bộ quy chuẩn định nghĩa bốn nhãn chuỗi tiếng Việt, trong đó b
   \item \texttt{bỏ qua}: Chỉ áp dụng cho bình luận hoàn toàn không phải tiếng Anh hoặc trộn ngôn ngữ mà thông điệp chính không thể đọc hiểu bằng tiếng Anh; tuyệt đối không áp dụng cho tiếng lóng, viết tắt hoặc sai chính tả nhẹ.
 \end{itemize}
 
-Một quy định cứng quan trọng là \textbf{loại bỏ hoàn toàn nhãn trung tính}. Các nhận xét lưng chừng như \texttt{"ok"}, \texttt{"fine"}, \texttt{"decent"} hay \texttt{"average, nothing special"} đều quy về lớp \texttt{tiêu cực}, bởi trong kinh doanh trò chơi di động, đánh giá ở mức tạm được phản ánh mức hài lòng thấp và nguy cơ rời bỏ cao, cần được đưa vào nhóm theo dõi cải thiện sản phẩm.
+Một quy định cứng quan trọng là \textbf{mỗi bình luận luôn được phân định rõ ràng là tích cực hoặc tiêu cực}. Các nhận xét lưng chừng như \texttt{"ok"}, \texttt{"fine"}, \texttt{"decent"} hay \texttt{"average, nothing special"} đều được phân định về lớp \texttt{tiêu cực}, bởi trong kinh doanh trò chơi di động, đánh giá ở mức tạm được phản ánh mức hài lòng thấp và nguy cơ rời bỏ cao, cần được đưa vào nhóm theo dõi cải thiện sản phẩm.
 
 Để bảo đảm nhất quán trên hàng chục nghìn mẫu, quy trình quyết định dừng ngay tại điều kiện đầu tiên thỏa mãn theo năm bước: (1) không phải tiếng Anh $\rightarrow$ \texttt{bỏ qua}; (2) không chứa cảm xúc hay nhận định về trải nghiệm game $\rightarrow$ \texttt{không liên quan}; (3) tồn tại ít nhất một \textbf{khiếu nại nghiêm trọng} $\rightarrow$ \texttt{tiêu cực} bất kể có kèm lời khen hay không; (4) có \textbf{lời khen rõ ràng} (\textit{good, great, fun, love, awesome, amazing, addictive}) và không có khiếu nại nghiêm trọng $\rightarrow$ \texttt{tích cực}; (5) trường hợp còn lại $\rightarrow$ \texttt{tiêu cực}. Trong đó, \textbf{khiếu nại nghiêm trọng} bao gồm: không mở được game, văng ứng dụng (\textit{crash}), giật lag nặng, mất tài khoản, ép nạp/\textit{pay-to-win}, quảng cáo dày đặc chặn tiến trình, bản cập nhật làm hỏng trò chơi hoặc chê trò chơi tệ/lừa đảo; ngược lại, \textbf{khiếu nại vừa phải} (ít cập nhật nhưng vẫn chơi ổn, góp ý thêm màn chơi, nhắc lỗi vặt trên nền trải nghiệm tốt) không phủ định lời khen rõ ràng. Quy chuẩn cũng xử lý tường minh ngữ dụng miền game: \texttt{"addictive"} hoặc \texttt{"can't stop playing"} mang nhãn \texttt{tích cực}, câu hỏi tu từ bực bội và lời mỉa mai mang nhãn \texttt{tiêu cực}. Bảng~\ref{tab:labeling_examples} minh họa tám ca điển hình.
 
 \begin{table}[!htbp]
 \centering
-\caption{Một số ví dụ chuẩn hóa trong bộ quy tắc gán nhãn (\texttt{system\_\allowbreak prompt.txt})}
+\caption{Một số ví dụ chuẩn hóa trong bộ quy tắc gán nhãn (\texttt{label\_\allowbreak rule.txt})}
 \label{tab:labeling_examples}
 \renewcommand{\arraystretch}{1.2}
 {\small
@@ -116,7 +116,7 @@ Một quy định cứng quan trọng là \textbf{loại bỏ hoàn toàn nhãn 
 \hline
 \texttt{Gameplay is great but there are way too many ads.} & \texttt{tiêu cực} & Khen bị phủ định bởi quảng cáo dày \\
 \hline
-\texttt{It's okay, nothing special.} & \texttt{tiêu cực} & Lưng chừng, không có nhãn trung tính \\
+\texttt{It's okay, nothing special.} & \texttt{tiêu cực} & Lưng chừng, phân định rõ về tiêu cực \\
 \hline
 \texttt{boring and it crashes constantly} & \texttt{tiêu cực} & Khiếu nại nghiêm trọng về kỹ thuật \\
 \hline

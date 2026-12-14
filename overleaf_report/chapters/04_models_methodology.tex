@@ -1,7 +1,7 @@
 \clearpage
 \section{Mô hình phân loại và thiết lập huấn luyện}
 
-Chương này trình bày nền tảng toán học của sáu thuật toán phân loại đại diện cho bốn họ phương pháp học máy (tuyến tính, xác suất, cây quyết định và dựa trên khoảng cách), đồng thời mô tả chi tiết đường ống xử lý đặc trưng và chiến lược chọn siêu tham số thống nhất cho toàn bộ thực nghiệm.
+Chương này trình bày nền tảng toán học của sáu thuật toán phân loại đại diện cho bốn họ phương pháp học máy (tuyến tính, xác suất, cây quyết định và dựa trên khoảng cách), đồng thời mô tả chi tiết pipeline xử lý đặc trưng và chiến lược chọn siêu tham số thống nhất cho toàn bộ thực nghiệm.
 
 \subsection{Cơ sở lý thuyết sáu thuật toán phân loại}
 
@@ -30,7 +30,7 @@ trong đó $C_{\text{reg}} > 0$ là hệ số nghịch đảo của cường đ�
 với $y_c^{(i)} \in \{+1, -1\}$. Khác với Logistic Regression tối ưu log-likelihood trên toàn bộ mẫu, LinearSVC chỉ chịu phạt bởi các điểm vi phạm vùng lề an toàn ($y_c^{(i)}(w_c^\top x^{(i)} + b_c) < 1$), giúp tập trung mạnh vào các bình luận khó phân tách ở vùng biên cảm xúc.
 \begin{itemize}
   \item \textbf{Ưu điểm:} Khả năng phân tách tốt trên không gian văn bản thưa chiều cao; thời gian huấn luyện tăng tuyến tính theo số mẫu.
-  \item \textbf{Hạn chế:} Không xuất trực tiếp xác suất hậu nghiệm (\texttt{predict\_\allowbreak proba}) và có thể phát sinh cảnh báo chưa hội tụ nếu thang đo đặc trưng hoặc số vòng lặp tối đa chưa đủ lớn.
+  \item \textbf{Hạn chế:} Không xuất trực tiếp xác suất hậu nghiệm (\texttt{predict\_\allowbreak proba}), đòi hỏi bổ sung bước hiệu chỉnh xác suất nếu cần xếp hạng độ tin cậy của dự đoán.
 \end{itemize}
 
 \subsubsection{Phân loại Bayes ngây thơ đa thức (\textit{Multinomial Naive Bayes})}
@@ -77,7 +77,7 @@ Rừng ngẫu nhiên \cite{breiman2001random} giảm phương sai của cây đ�
   \item \textbf{Hạn chế:} Chịu tác động nặng nề của lời nguyền số chiều trong không gian văn bản thưa (khoảng cách Euclid bị chi phối bởi các vectơ câu ngắn gần gốc tọa độ). Ngoài ra, \texttt{KNeighbors\allowbreak Classifier} trong \texttt{scikit-learn} \cite{pedregosa2011scikit} không hỗ trợ \texttt{class\_weight} và có chi phí suy luận cao.
 \end{itemize}
 
-\subsection{Thiết lập đường ống đặc trưng và quy trình huấn luyện}
+\subsection{Thiết lập pipeline đặc trưng và quy trình huấn luyện}
 
 \subsubsection{Phân tách dữ liệu theo nhóm trò chơi}
 
@@ -103,7 +103,7 @@ Test (Kiểm tra) & 16.717 & 21,08\% & 8.758 & 7.191 & 768 & 0 \\
 
 \subsubsection{Kiến trúc biến đổi đặc trưng kết hợp (\texttt{ColumnTransformer})}
 
-Mỗi đường ống huấn luyện sử dụng \texttt{Column\allowbreak Transformer} để ghép song song hai nhánh xử lý thành một ma trận đặc trưng hợp nhất trước khi đưa vào bộ phân loại:
+Mỗi pipeline huấn luyện sử dụng \texttt{Column\allowbreak Transformer} để ghép song song hai nhánh xử lý thành một ma trận đặc trưng hợp nhất trước khi đưa vào bộ phân loại:
 \begin{itemize}
   \item \textbf{Nhánh văn bản (\texttt{content}):} Sử dụng \texttt{Tfidf\allowbreak Vectorizer} với \texttt{ngram\_\allowbreak range=(1, 2)}, \texttt{max\_df=0.95} (riêng Decision Tree không đặt \texttt{max\_df}), \texttt{min\_df=2} (riêng LinearSVC dùng \texttt{min\_df=4}), \texttt{lowercase=False} (do văn bản đã chuẩn hóa chữ thường ở bước tiền xử lý), chuẩn hóa vectơ \texttt{norm='l2'} và đặt \textbf{\texttt{use\_idf=False}}. Việc tắt thành phần IDF xuất phát từ bản chất đồng nhất miền của bài toán: trọng số IDF vốn giảm nhẹ các từ xuất hiện rộng rãi để phân biệt chủ đề tài liệu, nhưng trong bình luận trò chơi, những từ mang tải cảm xúc phổ quát như \textit{good}, \textit{fun}, \textit{crash} hay \textit{not} lại xuất hiện với tần suất rất cao ở phần lớn đánh giá. Giữ nguyên tần suất từ chuẩn hóa $L_2$ (\textit{Term Frequency}) bảo toàn trọn vẹn cường độ biểu đạt cảm xúc.
   \item \textbf{Nhánh thống kê (7 đặc trưng bề mặt):} Chuẩn hóa bằng \texttt{Standard\allowbreak Scaler} cho năm mô hình LR, LinearSVC, DT, RF và KNN; riêng Multinomial Naive Bayes dùng \texttt{MinMax\allowbreak Scaler(clip=True)} để bảo đảm toàn bộ giá trị sau chuẩn hóa nằm trong $[0, 1]$, thỏa mãn điều kiện đầu vào không âm của mô hình đa thức.

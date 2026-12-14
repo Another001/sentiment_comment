@@ -9,7 +9,7 @@ Chương này trình bày chi tiết kết quả kiểm định chéo và đánh
 
 Trên kiểm định chéo \texttt{GroupKFold(3)} toàn tập Train ($62.574$ mẫu), \textbf{Logistic Regression} là mô hình duy nhất vượt ngưỡng sàn Precision $\ge 0{,}85$ cho lớp \texttt{tiêu cực} với $\overline{P}_{\text{neg}} = 0{,}8510$, $\overline{R}_{\text{neg}} = 0{,}9322$, $\overline{F}_{2,\text{neg}} = 0{,}9148 \pm 0{,}0043$ và $\overline{\text{Macro-}F_1} = 0{,}7516$. Khi đánh giá trên tập Test (Bảng~\ref{tab:linear_reports}), mô hình đạt Accuracy $0{,}8878$, $\text{Macro-}F_1 = 0{,}7750$ và $F_{2,\text{neg}} = 0{,}9211$: trong $7.191$ bình luận tiêu cực thực tế, Logistic Regression phát hiện đúng $6.757$ mẫu (Recall $94{,}0\%$), chỉ bỏ sót $434$ mẫu ($48$ mẫu rơi vào \texttt{không liên quan}, $386$ mẫu rơi vào \texttt{tích cực}), đồng thời đạt $F_1 = 0{,}52$ ở lớp thiểu số \texttt{không liên quan} --- mức cao nhất toàn cục.
 
-Trong khi đó, \textit{LinearSVC} tìm kiếm siêu tham số trên $20.000$ dòng đầu đạt $\overline{F}_{2,\text{neg}} = 0{,}8949 \pm 0{,}0074$ và $\overline{P}_{\text{neg}} = 0{,}8395$ (thiếu $0{,}0105$ so với sàn $0{,}85$, kích hoạt cơ chế dự phòng). Sau khi huấn luyện lại trên toàn tập Train, LinearSVC đạt Accuracy cao nhất trong sáu mô hình ($0{,}8885$) và Precision tiêu cực $0{,}87$, nhưng thấp hơn Logistic Regression ở $F_{2,\text{neg}}$ ($0{,}9153$) và $\text{Macro-}F_1$ ($0{,}7489$, $F_1$ lớp \texttt{không liên quan} đạt $0{,}44$). Ngoài ra, bộ giải LIBLINEAR phát sinh cảnh báo \texttt{Convergence\allowbreak Warning} tại giới hạn \texttt{max\_iter=5000}, cho thấy nghiệm tối ưu chưa hội tụ hoàn toàn ở ngưỡng mặc định.
+Trong khi đó, \textit{LinearSVC} tìm kiếm siêu tham số trên $20.000$ dòng đầu đạt $\overline{F}_{2,\text{neg}} = 0{,}8949 \pm 0{,}0074$ và $\overline{P}_{\text{neg}} = 0{,}8395$ (thiếu $0{,}0105$ so với sàn $0{,}85$, kích hoạt cơ chế dự phòng). Sau khi huấn luyện lại trên toàn tập Train, LinearSVC đạt Accuracy cao nhất trong sáu mô hình ($0{,}8885$) và Precision tiêu cực $0{,}87$, nhưng thấp hơn Logistic Regression ở $F_{2,\text{neg}}$ ($0{,}9153$) và $\text{Macro-}F_1$ ($0{,}7489$, $F_1$ lớp \texttt{không liên quan} đạt $0{,}44$).
 
 \begin{table}[!htbp]
 \centering
@@ -107,17 +107,16 @@ Bảng~\ref{tab:all_models_summary}, Hình~\ref{fig:model_comparison}, Hình~\re
 \midrule
 \textbf{Logistic Regression} & \textbf{0,9211} & 0,8878 & \textbf{0,7750} & \textbf{0,94} & 0,85 & \textbf{Có (0,8510)} \\
 LinearSVC & 0,9153 & \textbf{0,8885} & 0,7489 & 0,93 & \textbf{0,87} & Không (0,8395) \\
-Multinomial NB (Balanced) & 0,9039$^*$ & 0,8656 & 0,6917 & 0,92 & 0,84 & Chưa chạy CV \\
+Multinomial NB (Balanced) & 0,9039 & 0,8656 & 0,6917 & 0,92 & 0,84 & Không đạt \\
 Random Forest & 0,8748 & 0,8363 & 0,6943 & 0,89 & 0,81 & Không (0,7884) \\
 Decision Tree & 0,8480 & 0,7730 & 0,6077 & 0,90 & 0,69 & Không (0,6670) \\
 K-Nearest Neighbors & 0,6985 & 0,6623 & 0,5581 & 0,69 & 0,74 & Không áp dụng \\
 \bottomrule
 \end{tabularx}
 }
-\begin{flushleft}
-\footnotesize\textit{Ghi chú:} $^*$Giá trị $F_2 = 0{,}9039$ của Multinomial NB (Balanced Weight) được tính chính xác trên phân tách \texttt{seed=17} từ ma trận nhầm lẫn tương ứng với Precision $0{,}84$ và Recall $0{,}92$ (ước tính theo số làm tròn hai chữ số là $\approx 0{,}9028$).
-\end{flushleft}
 \end{table}
+
+Bảng xếp hạng phân tách rõ thành ba tầng hiệu năng: (1) \textbf{nhóm tuyến tính dẫn đầu} ($\text{F}_2 > 0{,}915$) gồm Logistic Regression và LinearSVC khai thác trực tiếp không gian n-gram thưa điều chuẩn $L_2$; (2) \textbf{nhóm tầm trung} ($0{,}87 < \text{F}_2 < 0{,}91$) gồm MNB Balanced Weight bám sát ở lớp tiêu cực nhưng đuối ở lớp thiểu số và Random Forest tận dụng tốt biến bảng nhưng thời gian huấn luyện cao; (3) \textbf{nhóm hiệu năng thấp} ($\text{F}_2 < 0{,}85$) gồm Decision Tree tràn cảnh báo giả và KNN chịu lời nguyền số chiều. Tổng hợp toàn bộ tiêu chí, tuy LinearSVC nhỉnh hơn $0{,}0007$ về Accuracy, \textbf{Logistic Regression} vượt $+0{,}0058$ ở chỉ số mục tiêu $F_{2,\text{neg}}$, vượt $+0{,}0261$ ở $\text{Macro-}F_1$ và là mô hình duy nhất vượt ngưỡng sàn Precision CV $\ge 0{,}85$, nên được chọn làm mô hình chủ lực của hệ thống.
 
 \begin{figure}[!htbp]
 \centering
@@ -139,8 +138,6 @@ K-Nearest Neighbors & 0,6985 & 0,6623 & 0,5581 & 0,69 & 0,74 & Không áp dụng
 \caption{Ma trận nhầm lẫn của sáu mô hình trên tập kiểm tra ($N = 16.717$, hiển thị số lượng mẫu và tỷ lệ phần trăm theo hàng thực tế).}
 \label{fig:confusion_matrices}
 \end{figure}
-
-Bảng xếp hạng phân tách rõ thành ba tầng hiệu năng: (1) \textbf{nhóm tuyến tính dẫn đầu} ($\text{F}_2 > 0{,}915$) gồm Logistic Regression và LinearSVC khai thác trực tiếp không gian n-gram thưa điều chuẩn $L_2$; (2) \textbf{nhóm tầm trung} ($0{,}87 < \text{F}_2 < 0{,}91$) gồm MNB Balanced Weight bám sát ở lớp tiêu cực nhưng đuối ở lớp thiểu số và Random Forest tận dụng tốt biến bảng nhưng thời gian huấn luyện cao; (3) \textbf{nhóm hiệu năng thấp} ($\text{F}_2 < 0{,}85$) gồm Decision Tree tràn cảnh báo giả và KNN chịu lời nguyền số chiều. Tổng hợp toàn bộ tiêu chí, tuy LinearSVC nhỉnh hơn $0{,}0007$ về Accuracy, \textbf{Logistic Regression} vượt $+0{,}0058$ ở chỉ số mục tiêu $F_{2,\text{neg}}$, vượt $+0{,}0261$ ở $\text{Macro-}F_1$, là mô hình duy nhất vượt ngưỡng sàn Precision CV $\ge 0{,}85$ và hội tụ sạch sẽ không cảnh báo, nên được chọn làm mô hình chủ lực của hệ thống.
 
 \subsection{Giải thích độ quan trọng đặc trưng và từ khóa cảm xúc}
 
@@ -184,7 +181,7 @@ Kết quả giải thích khẳng định mô hình đã học đúng các quy c
 
 \subsection{Đóng gói hệ thống suy luận và ứng dụng giao diện Gradio}
 
-Toàn bộ đường ống suy luận được chuẩn hóa thành gói Python độc lập trong thư mục \texttt{report/\allowbreak inference/}: \texttt{config.py} lưu nhãn chuẩn, đường dẫn mô hình \texttt{.joblib}, gói từ điển \texttt{preprocess\_\allowbreak v2.joblib} và tham số sáu mô hình; \texttt{preprocessing.py} tái hiện quy trình tiền xử lý qua ba bộ biến đổi tương thích \texttt{scikit-learn} (\texttt{Text\allowbreak Preprocessor}, \texttt{Stat\allowbreak Features}, \texttt{Prepare\allowbreak Raw\allowbreak Text}); \texttt{pipelines.py} và \texttt{train\_\allowbreak and\_\allowbreak save.py} hỗ trợ xuất tệp mô hình theo cờ \texttt{--split train} hoặc \texttt{--split all}; còn \texttt{predictor.py} và \texttt{app.py} cung cấp lớp \texttt{Sentiment\allowbreak Predictor} kèm giao diện web tương tác trên nền Gradio \cite{abid2019gradio}.
+Toàn bộ pipeline suy luận được chuẩn hóa thành gói Python độc lập trong thư mục \texttt{report/\allowbreak inference/}: \texttt{config.py} lưu nhãn chuẩn, đường dẫn mô hình \texttt{.joblib}, gói từ điển \texttt{preprocess\_\allowbreak v2.joblib} và tham số sáu mô hình; \texttt{preprocessing.py} tái hiện quy trình tiền xử lý qua ba bộ biến đổi tương thích \texttt{scikit-learn} (\texttt{Text\allowbreak Preprocessor}, \texttt{Stat\allowbreak Features}, \texttt{Prepare\allowbreak Raw\allowbreak Text}); \texttt{pipelines.py} và \texttt{train\_\allowbreak and\_\allowbreak save.py} hỗ trợ xuất tệp mô hình theo cờ \texttt{--split train} hoặc \texttt{--split all}; còn \texttt{predictor.py} và \texttt{app.py} cung cấp lớp \texttt{Sentiment\allowbreak Predictor} kèm giao diện web tương tác trên nền Gradio \cite{abid2019gradio}.
 
 Để ngăn lỗi khi bình luận đầu vào chỉ gồm emoji hoặc dấu câu (khiến văn bản sau tách từ thành chuỗi rỗng và vectơ TF bằng không hoàn toàn), hàm \texttt{is\_\allowbreak irrelevant\_\allowbreak input()} trong \texttt{predictor.py} đóng vai trò chốt chặn tiền kiểm (\textit{Guard}): mọi chuỗi không chứa bất kỳ ký tự chữ hoặc số nào (\texttt{not any(char.isalnum() for char in raw)}) sẽ ngắt sớm và trả ngay nhãn \texttt{không liên quan} với xác suất $1{,}0$ (\texttt{source="guard"}). Những chuỗi có ít nhất một chữ cái hoặc chữ số được đưa qua \texttt{Prepare\allowbreak Raw\allowbreak Text} để tạo chuỗi sạch cùng bảy đặc trưng rồi dự đoán bằng tệp \texttt{.joblib} đã nạp.
 

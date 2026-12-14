@@ -5,7 +5,7 @@
 
 Trên các cửa hàng ứng dụng di động như Google Play, mỗi trò chơi phổ biến tiếp nhận hàng nghìn đến hàng trăm nghìn lượt bình luận mỗi tháng. Luồng phản hồi tự nhiên này chứa đựng nhiều tín hiệu vận hành giá trị nhưng thường bị trộn lẫn: người chơi có thể vừa dành lời khen cho đồ họa hoặc cốt truyện, vừa phản ánh các sự cố kỹ thuật nghiêm trọng như lỗi văng ứng dụng (\textit{crash}), treo màn hình, giật lag, mất tiến trình tài khoản, cơ chế ép nạp tiền (\textit{pay-to-win}) hoặc tần suất quảng cáo gây gián đoạn trải nghiệm. Việc đọc và phân loại thủ công toàn bộ khối lượng bình luận tiêu tốn nhiều nhân lực và dễ bỏ sót các đợt bùng phát lỗi mới ngay sau mỗi bản cập nhật \cite{maalej2015bug,guzman2014users}.
 
-Điểm xuất phát nghiệp vụ của bài toán không nằm ở việc phân loại đồng đều mọi sắc thái cảm xúc chung chung, mà hướng trực tiếp tới đội ngũ phát triển và vận hành trò chơi. Trong bối cảnh sản phẩm, chi phí của hai loại sai lầm phân loại hoàn toàn bất đối xứng: nếu hệ thống gắn nhầm một lời khen sang nhóm cần kiểm tra, kỹ sư vận hành chỉ tốn thêm ít thời gian đối chiếu ngắn; ngược lại, nếu hệ thống bỏ sót một phản hồi tiêu cực chứa báo cáo lỗi nghiêm trọng hoặc làn sóng bất mãn của cộng đồng, sự cố có thể kéo dài qua nhiều chu kỳ phát hành, làm suy giảm tỷ lệ giữ chân người dùng và điểm xếp hạng trên cửa hàng ứng dụng. Do đó, toàn bộ hệ thống học máy trong nghiên cứu này được thiết kế xoay quanh mục tiêu ưu tiên phát hiện chặt chẽ lớp phản hồi tiêu cực, đồng thời duy trì độ chính xác cảnh báo đủ tin cậy để hỗ trợ công tác bảo trì trò chơi.
+Điểm xuất phát nghiệp vụ của bài toán hướng trực tiếp tới đội ngũ phát triển và vận hành trò chơi: mục tiêu là cung cấp cho họ những phản ánh thực tế của người chơi về trò chơi và hỗ trợ công tác thống kê, tổng hợp các xu hướng phản hồi theo thời gian. Vì vậy mô hình không cần phân loại đồng đều mọi sắc thái cảm xúc chung chung, mà cần có xu hướng bắt chặt các bình luận tiêu cực. Trong bối cảnh sản phẩm, chi phí của hai loại sai lầm phân loại hoàn toàn bất đối xứng: nếu hệ thống gắn nhầm một lời khen sang nhóm cần kiểm tra, kỹ sư vận hành chỉ tốn thêm ít thời gian đối chiếu ngắn; ngược lại, nếu hệ thống bỏ sót một phản hồi tiêu cực chứa báo cáo lỗi nghiêm trọng hoặc làn sóng bất mãn của cộng đồng, sự cố có thể kéo dài qua nhiều chu kỳ phát hành, làm suy giảm tỷ lệ giữ chân người dùng và điểm xếp hạng trên cửa hàng ứng dụng. Do đó, toàn bộ hệ thống học máy trong nghiên cứu này được thiết kế xoay quanh mục tiêu ưu tiên phát hiện chặt chẽ lớp phản hồi tiêu cực, đồng thời duy trì độ chính xác cảnh báo đủ tin cậy để hỗ trợ công tác bảo trì trò chơi.
 
 \subsection{Mô tả bài toán và tổng quan hệ thống}
 
@@ -36,7 +36,7 @@ Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học 
 ]
   \node[box] (crawl) {\textbf{1. Thu thập dữ liệu}\\Google Play Top Charts\\(\texttt{crawl\_gplay\_simple.py})};
   \node[box, right=of crawl] (dedup1) {\textbf{2. Lọc trùng tầng 1}\\Chuẩn hóa L1 mức thô\\(\texttt{filter\_duplicate\_}\\\texttt{content.py})};
-  \node[box, right=of dedup1] (label) {\textbf{3. Gán nhãn dữ liệu}\\Quy tắc 4 nhãn, giữ 3 nhãn\\(\texttt{system\_prompt.txt})};
+  \node[box, right=of dedup1] (label) {\textbf{3. Gán nhãn dữ liệu}\\Nhóm chia nhau gán theo quy tắc\\(\texttt{label\_rule.txt})};
   \node[stage, right=of label] (prep) {\textbf{4. Tiền xử lý \& Đặc trưng}\\SymSpell, POS, Lemma\\+ 7 đặc trưng thống kê};
 
   \node[stage, below=0.85cm of prep] (dedup2) {\textbf{5. Lọc trùng tầng 2}\\Bầu nhãn đa số \& gán tay\\(79.291 mẫu / 414 game)};
@@ -95,7 +95,7 @@ Do hệ số $\beta = 2$, độ phủ $R_{\text{neg}}$ được gán trọng s�
 \begin{equation}
   \max_{\theta \in \Theta}\; \overline{F}_{2,\text{neg}}(\theta) \quad \text{với điều kiện} \quad \overline{P}_{\text{neg}}(\theta) \ge 0{,}85.
 \end{equation}
-Nếu không cấu hình $\theta$ nào trong lưới thử nghiệm đạt ngưỡng sàn $0{,}85$, bộ chọn ghi nhận cảnh báo và kích hoạt cơ chế dự phòng (\textit{fallback}) bằng cách lấy cấu hình đạt $\overline{F}_{2,\text{neg}}$ cao nhất.
+Nếu không cấu hình $\theta$ nào trong lưới thử nghiệm đạt ngưỡng sàn $0{,}85$, bộ chọn kích hoạt cơ chế dự phòng (\textit{fallback}) bằng cách lấy cấu hình đạt $\overline{F}_{2,\text{neg}}$ cao nhất.
 
 Bên cạnh $F_{2,\text{neg}}$, hai chỉ số bổ trợ được theo dõi xuyên suốt nhằm đánh giá hiệu năng toàn cục và khả năng phân tách lớp thiểu số \texttt{không liên quan}:
 \begin{equation}
