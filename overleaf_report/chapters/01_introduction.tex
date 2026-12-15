@@ -1,13 +1,13 @@
 \clearpage
-\section{Giới thiệu và mô tả bài toán}
+\chapter{Giới thiệu và mô tả bài toán}
 
-\subsection{Bối cảnh và động lực}
+\section{Bối cảnh và động lực}
 
 Trên các cửa hàng ứng dụng di động như Google Play, mỗi trò chơi phổ biến tiếp nhận hàng nghìn đến hàng trăm nghìn lượt bình luận mỗi tháng. Luồng phản hồi tự nhiên này chứa đựng nhiều tín hiệu vận hành giá trị nhưng thường bị trộn lẫn: người chơi có thể vừa dành lời khen cho đồ họa hoặc cốt truyện, vừa phản ánh các sự cố kỹ thuật nghiêm trọng như lỗi văng ứng dụng (\textit{crash}), treo màn hình, giật lag, mất tiến trình tài khoản, cơ chế ép nạp tiền (\textit{pay-to-win}) hoặc tần suất quảng cáo gây gián đoạn trải nghiệm. Việc đọc và phân loại thủ công toàn bộ khối lượng bình luận tiêu tốn nhiều nhân lực và dễ bỏ sót các đợt bùng phát lỗi mới ngay sau mỗi bản cập nhật \cite{maalej2015bug,guzman2014users}.
 
 Điểm xuất phát nghiệp vụ của bài toán hướng trực tiếp tới đội ngũ phát triển và vận hành trò chơi: mục tiêu là cung cấp cho họ những phản ánh thực tế của người chơi về trò chơi và hỗ trợ công tác thống kê, tổng hợp các xu hướng phản hồi theo thời gian. Vì vậy mô hình không cần phân loại đồng đều mọi sắc thái cảm xúc chung chung, mà cần có xu hướng bắt chặt các bình luận tiêu cực. Trong bối cảnh sản phẩm, chi phí của hai loại sai lầm phân loại hoàn toàn bất đối xứng: nếu hệ thống gắn nhầm một lời khen sang nhóm cần kiểm tra, kỹ sư vận hành chỉ tốn thêm ít thời gian đối chiếu ngắn; ngược lại, nếu hệ thống bỏ sót một phản hồi tiêu cực chứa báo cáo lỗi nghiêm trọng hoặc làn sóng bất mãn của cộng đồng, sự cố có thể kéo dài qua nhiều chu kỳ phát hành, làm suy giảm tỷ lệ giữ chân người dùng và điểm xếp hạng trên cửa hàng ứng dụng. Do đó, toàn bộ hệ thống học máy trong nghiên cứu này được thiết kế xoay quanh mục tiêu ưu tiên phát hiện chặt chẽ lớp phản hồi tiêu cực, đồng thời duy trì độ chính xác cảnh báo đủ tin cậy để hỗ trợ công tác bảo trì trò chơi.
 
-\subsection{Mô tả bài toán và tổng quan hệ thống}
+\section{Mô tả bài toán và tổng quan hệ thống}
 
 Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học máy có giám sát hoàn chỉnh, tiếp nhận văn bản bình luận thô bằng tiếng Anh của người chơi trên Google Play và phân loại vào một trong ba nhãn ngữ nghĩa: \texttt{tích cực}, \texttt{tiêu cực} hoặc \texttt{không liên quan}. Nguồn dữ liệu được thu thập từ ba bảng xếp hạng trò chơi thị trường Hoa Kỳ, đi qua hai tầng lọc trùng lặp, quy chuẩn gán nhãn thuần văn bản không dựa vào điểm sao, chuỗi tiền xử lý chuyên biệt miền trò chơi và trích xuất bảy đặc trưng thống kê bề mặt trước khi huấn luyện và đánh giá sáu thuật toán phân loại. Hình~\ref{fig:pipeline_overview} minh họa kiến trúc tổng thể gồm tám giai đoạn của hệ thống.
 
@@ -57,13 +57,13 @@ Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học 
 \label{fig:pipeline_overview}
 \end{figure}
 
-\subsection{Mô hình hóa toán học}
+\section{Mô hình hóa toán học}
 
-\subsubsection{Dạng bài toán}
+\subsection{Dạng bài toán}
 
 Bài toán thuộc lớp học có giám sát cho phân loại đa lớp (\textit{multi-class classification}) trên dữ liệu hỗn hợp gồm văn bản ngắn và đặc trưng bảng định lượng. Với tập dữ liệu huấn luyện gồm $N$ cặp quan sát $\mathcal{D} = \{(t^{(i)}, y^{(i)})\}_{i=1}^{N}$, hệ thống cần học một ánh xạ phân loại $f: \mathcal{X} \rightarrow \mathcal{Y}$ có khả năng tổng quát hóa tốt sang các trò chơi hoàn toàn mới chưa từng xuất hiện trong tập huấn luyện.
 
-\subsubsection{Biểu diễn đầu vào}
+\subsection{Biểu diễn đầu vào}
 
 Mỗi bình luận thô $t^{(i)}$ được biến đổi đồng thời qua hai nhánh xử lý để tạo thành một vectơ đặc trưng ghép $x^{(i)} \in \mathbb{R}^{d+7}$:
 \begin{equation}
@@ -71,7 +71,7 @@ Mỗi bình luận thô $t^{(i)}$ được biến đổi đồng thời qua hai 
 \end{equation}
 trong đó $x_{\text{TF}}^{(i)} \in \mathbb{R}^{d}$ là vectơ biểu diễn tần suất từ (\textit{Term Frequency}) trên không gian từ điển n-gram $(1, 2)$ đã chuẩn hóa theo chuẩn $L_2$ (bỏ thành phần nghịch đảo tần suất tài liệu IDF), và $\tilde{x}_{\text{stat}}^{(i)} \in \mathbb{R}^{7}$ là vectơ gồm $7$ đặc trưng thống kê bề mặt trích xuất từ chuỗi văn bản gốc trước khi chuẩn hóa chữ thường và loại bỏ dấu câu, sau đó được đưa về thang đo phù hợp với từng họ thuật toán phân loại.
 
-\subsubsection{Không gian nhãn đầu ra}
+\subsection{Không gian nhãn đầu ra}
 
 Tập nhãn huấn luyện và suy luận của mô hình học máy gồm đúng $C = 3$ lớp rời rạc:
 \begin{equation}
@@ -79,7 +79,7 @@ Tập nhãn huấn luyện và suy luận của mô hình học máy gồm đún
 \end{equation}
 Trong bộ quy chuẩn gán nhãn ban đầu còn có nhãn thứ tư là \texttt{bỏ qua} dùng để lọc các bình luận không phải tiếng Anh hoặc trộn ngôn ngữ không đọc hiểu được; toàn bộ bản ghi mang nhãn này được loại bỏ trước khi bước vào khâu tiền xử lý và huấn luyện.
 
-\subsection{Mục tiêu hệ thống và độ đo đánh giá}
+\section{Mục tiêu hệ thống và độ đo đánh giá}
 
 Trên tập kiểm tra $\mathcal{D}_{\text{test}}$ gồm $M$ mẫu, mỗi bộ phân loại tạo ra ma trận nhầm lẫn kích thước $3 \times 3$. Coi lớp \texttt{tiêu cực} là lớp dương mục tiêu trong đánh giá một-đối-tất-cả (\textit{one-vs-rest}), gọi $TP_{\text{neg}}$, $FP_{\text{neg}}$ và $FN_{\text{neg}}$ lần lượt là số mẫu tiêu cực dự đoán đúng, số mẫu thuộc hai lớp còn lại bị dự đoán nhầm sang tiêu cực và số mẫu tiêu cực thực tế bị bỏ sót. Độ chính xác (\textit{Precision}) và độ phủ (\textit{Recall}) của lớp tiêu cực được xác định bởi:
 \begin{equation}

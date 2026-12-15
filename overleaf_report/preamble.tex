@@ -1,76 +1,14 @@
 % ==============================================================================
 % CẤU HÌNH KỸ THUẬT & GÓI LỆNH (KHÔNG CẦN SỬA KHI BIÊN TẬP NỘI DUNG)
-% Hỗ trợ tương thích kép: Overleaf (pdfLaTeX / XeLaTeX) & MiKTeX cục bộ (XeLaTeX)
+% Kiểu trình bày đồng bộ với mẫu báo cáo HUST / SOICT (extreport + vietnam, pdfLaTeX).
 % ==============================================================================
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[utf8]{inputenc}
-  \usepackage[T5]{fontenc}
-  \IfFileExists{textcomp.sty}{\usepackage{textcomp}}{}
-  \IfFileExists{vietnamese.ldf}{\usepackage[vietnamese]{babel}}{}
-\else
-  \usepackage{fontspec}
-  \IfFontExistsTF{Times New Roman}{%
-    \setmainfont{Times New Roman}%
-    \setsansfont{Arial}%
-    \setmonofont[Scale=0.9]{Consolas}%
-  }{%
-    \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}%
-  }
-\fi
-
-% ==============================================================================
-% BỐ CỤC TRANG A4 ĐỐI XỨNG 2.5cm (\textwidth = 16.0cm, CHUẨN MẪU HUST)
-% ==============================================================================
-\IfFileExists{geometry.sty}{%
-  \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}%
-}{%
-  \setlength{\paperwidth}{210mm}
-  \setlength{\paperheight}{297mm}
-  \ifXeTeX\special{papersize=210mm,297mm}\fi
-  \setlength{\oddsidemargin}{-0.04cm}
-  \setlength{\evensidemargin}{-0.04cm}
-  \setlength{\textwidth}{16.0cm}
-  \setlength{\topmargin}{-0.54cm}
-  \setlength{\headheight}{15pt}
-  \setlength{\headsep}{18pt}
-  \setlength{\textheight}{24.1cm}
-  \setlength{\footskip}{30pt}
-}
-
-\IfFileExists{setspace.sty}{%
-  \usepackage{setspace}
-  \onehalfspacing
-}{%
-  \linespread{1.25}
-}
-\setlength{\parskip}{6pt}
-\setlength{\parindent}{1.5em}
-\setlength{\leftmargini}{2em}
-\emergencystretch=3em
-
-% ==============================================================================
-% HEADER & FOOTER (Dùng biến \GroupName khai báo trong main.tex)
-% ==============================================================================
-\makeatletter
-\def\ps@hustfancy{%
-  \def\@oddhead{\vbox{\hbox to \textwidth{\hfil\small \GroupName}\vskip 3pt\hrule height 0.4pt}}%
-  \def\@evenhead{\@oddhead}%
-  \def\@oddfoot{\hfil\small Trang \thepage}%
-  \def\@evenfoot{\@oddfoot}%
-}
-\makeatother
-\IfFileExists{fancyhdr.sty}{%
-  \usepackage{fancyhdr}
-  \pagestyle{fancy}
-  \fancyhf{}
-  \fancyhead[R]{\GroupName}
-  \fancyfoot[R]{Trang \thepage}
-  \renewcommand{\headrulewidth}{0.4pt}
-  \renewcommand{\footrulewidth}{0pt}
-}{%
-  \pagestyle{hustfancy}
-}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\usepackage[left=3.50cm,right=2.00cm,top=3.50cm,bottom=3.00cm]{geometry}
+\usepackage{fancybox}                       % khung viền trang bìa (\thisfancypage)
+\usepackage{scrextend}
+\usepackage{longfbox}
+\usepackage{enumitem}
 
 % ==============================================================================
 % TOÁN HỌC, BẢNG BIỂU, HÌNH ẢNH & ĐỒ HỌA TIKZ
@@ -80,41 +18,26 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
 
-\IfFileExists{booktabs.sty}{%
-  \usepackage{booktabs}
-}{%
-  \newcommand{\toprule}{\noalign{\hrule height 1.0pt\vskip 2pt}}
-  \newcommand{\midrule}{\noalign{\vskip 2pt\hrule height 0.5pt\vskip 2pt}}
-  \newcommand{\bottomrule}{\noalign{\vskip 2pt\hrule height 1.0pt}}
-}
-
-\IfFileExists{caption.sty}{%
-  \usepackage{caption}
-  \captionsetup{font=small,labelfont=bf,justification=centering}
-}{}
+% ==============================================================================
+% KIỂU CỘT BẢNG CO GIÃN
+% ==============================================================================
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % ==============================================================================
-% SIÊU LIÊN KẾT & TÊN TIẾNG VIỆT CHUẨN
-% ==============================================================================
-\IfFileExists{kvsetkeys.sty}{\usepackage[hidelinks,unicode]{hyperref}}{}
-
-\ifdefined\captionsvietnamese
-  \addto\captionsvietnamese{%
-    \renewcommand{\contentsname}{Mục lục}%
-    \renewcommand{\listfigurename}{Danh sách hình vẽ}%
-    \renewcommand{\listtablename}{Danh sách bảng}%
-    \renewcommand{\figurename}{Hình}%
-    \renewcommand{\tablename}{Bảng}%
-    \renewcommand{\refname}{Tài liệu tham khảo}%
-  }
-\fi
-
-% ==============================================================================
-% MACRO BỔ TRỢ HỌC THUẬT & KIỂU CỘT BẢNG CO GIÃN
+% MACRO BỔ TRỢ HỌC THUẬT
 % ==============================================================================
 \newcommand{\designinsight}[1]{%
   \begin{quote}\small
@@ -122,7 +45,14 @@
   \end{quote}%
 }
 
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
-\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% ==============================================================================
+% SIÊU LIÊN KẾT & THAM CHIẾU CHÉO (hyperref, cleveref nạp CUỐI CÙNG)
+% ==============================================================================
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{figure}{Hình}{Hình}     \Crefname{figure}{Hình}{Hình}
+\crefname{table}{Bảng}{Bảng}      \Crefname{table}{Bảng}{Bảng}
+\crefname{chapter}{Chương}{Chương} \Crefname{chapter}{Chương}{Chương}
+\crefname{section}{Mục}{Mục}      \Crefname{section}{Mục}{Mục}
+\crefname{subsection}{Mục}{Mục}   \Crefname{subsection}{Mục}{Mục}

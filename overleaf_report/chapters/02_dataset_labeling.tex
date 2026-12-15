@@ -1,7 +1,7 @@
 \clearpage
-\section{Thu thập dữ liệu và quy chuẩn gán nhãn}
+\chapter{Thu thập dữ liệu và quy chuẩn gán nhãn}
 
-\subsection{Chiến lược thu thập dữ liệu và cấu trúc trường dữ liệu thô}
+\section{Chiến lược thu thập dữ liệu và cấu trúc trường dữ liệu thô}
 
 Dữ liệu thô của dự án được thu thập trực tiếp từ cửa hàng ứng dụng Google Play thông qua kịch bản \texttt{crawl\_\allowbreak gplay\_\allowbreak simple.py} sử dụng thư viện \texttt{gplay\_\allowbreak scraper}. Để bảo đảm độ phủ đa dạng về thể loại và quy mô người chơi, kịch bản truy vấn đồng thời ba bảng xếp hạng hàng đầu thuộc danh mục \texttt{GAME} tại thị trường Hoa Kỳ (\texttt{country="us"}) với giao diện tiếng Anh (\texttt{lang="en"}). Quy trình thu thập thực thi qua bốn bước tuần tự:
 \begin{enumerate}
@@ -72,13 +72,13 @@ Tệp ánh xạ và dữ liệu đầu ra & \texttt{game\_\allowbreak mapping(v3
 }
 \end{table}
 
-\subsection{Lọc trùng nội dung sơ cấp ở mức thô (Tầng 1)}
+\section{Lọc trùng nội dung sơ cấp ở mức thô (Tầng 1)}
 
 Trên cửa hàng ứng dụng, nhiều người chơi viết các câu ngắn lặp lại nguyên văn giữa nhiều trò chơi khác nhau (như \texttt{"Good game"}, \texttt{"Love it"} hoặc các mẫu sao chép hàng loạt). Nếu giữ nguyên các bản sao giống hệt nhau, tập dữ liệu sẽ phát sinh trùng lặp chéo giữa tập huấn luyện và tập kiểm tra, gây đánh giá sai lệch khả năng tổng quát hóa của mô hình.
 
 Trước khi gán nhãn, kịch bản \texttt{filter\_\allowbreak duplicate\_\allowbreak content.py} lọc trùng tầng 1 dựa trên khóa chuẩn hóa sơ cấp L1 qua bốn quy tắc: (1) cắt khoảng trắng hai đầu (\texttt{strip}), đưa về chữ thường (\texttt{lowercase}) và gộp chuỗi khoảng trắng liên tiếp bằng \texttt{\textbackslash s+}; (2) bảo toàn dấu câu và emoji để giữ nguyên sắc thái khác biệt giữa \texttt{"Good !"} và \texttt{"Good :))"}; (3) giữ lại bản ghi xuất hiện đầu tiên đối với mỗi khóa L1 khác rỗng và tách toàn bộ bản trùng ra tệp riêng; (4) không gộp các dòng có \texttt{content} rỗng hoặc \texttt{NaN} ở tầng này, đồng thời tự động ánh xạ ngược \texttt{appId} từ cột \texttt{name} dựa theo tệp danh mục trò chơi nếu dữ liệu đầu vào bị khuyết cột định danh.
 
-\subsection{Quy chuẩn gán nhãn thuần văn bản}
+\section{Quy chuẩn gán nhãn thuần văn bản}
 
 Sau bước lọc trùng sơ cấp, các thành viên trong nhóm chia nhau gán nhãn tập bình luận theo bộ quy tắc chuyên gia trong tệp \texttt{label\_\allowbreak rule.txt}, kết hợp rà soát thủ công các trường hợp xung đột nhãn ở bước lọc trùng kế tiếp. Nguyên tắc nền tảng bất biến là \textbf{gán nhãn thuần túy dựa trên nội dung văn bản, tuyệt đối không căn cứ vào điểm sao (\texttt{score})}. Thực tế cho thấy nhiều người chơi chấm $4$ hoặc $5$ sao để ủng hộ nhà phát triển nhưng nội dung lại phàn nàn gay gắt về lỗi kỹ thuật hoặc quảng cáo; ngược lại, có những bình luận $1$ sao chỉ ghi lời chào hoặc nội dung ngoài lề.
 

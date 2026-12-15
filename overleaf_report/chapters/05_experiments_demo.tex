@@ -1,11 +1,11 @@
 \clearpage
-\section{Kết quả thực nghiệm và ứng dụng suy luận}
+\chapter{Kết quả thực nghiệm và ứng dụng suy luận}\label{chap:results}
 
 Chương này trình bày chi tiết kết quả kiểm định chéo và đánh giá độc lập trên tập kiểm tra gồm $16.717$ bình luận (\texttt{random\_\allowbreak state=17}) theo từng nhóm thuật toán, đối chiếu tổng hợp cả sáu mô hình, giải thích trọng số đặc trưng và mô tả hệ thống suy luận kèm giao diện Gradio.
 
-\subsection{Kết quả thực nghiệm theo từng nhóm thuật toán}
+\section{Kết quả thực nghiệm theo từng nhóm thuật toán}
 
-\subsubsection{Nhóm mô hình tuyến tính (Logistic Regression và LinearSVC)}
+\subsection{Nhóm mô hình tuyến tính (Logistic Regression và LinearSVC)}
 
 Trên kiểm định chéo \texttt{GroupKFold(3)} toàn tập Train ($62.574$ mẫu), \textbf{Logistic Regression} là mô hình duy nhất vượt ngưỡng sàn Precision $\ge 0{,}85$ cho lớp \texttt{tiêu cực} với $\overline{P}_{\text{neg}} = 0{,}8510$, $\overline{R}_{\text{neg}} = 0{,}9322$, $\overline{F}_{2,\text{neg}} = 0{,}9148 \pm 0{,}0043$ và $\overline{\text{Macro-}F_1} = 0{,}7516$. Khi đánh giá trên tập Test (Bảng~\ref{tab:linear_reports}), mô hình đạt Accuracy $0{,}8878$, $\text{Macro-}F_1 = 0{,}7750$ và $F_{2,\text{neg}} = 0{,}9211$: trong $7.191$ bình luận tiêu cực thực tế, Logistic Regression phát hiện đúng $6.757$ mẫu (Recall $94{,}0\%$), chỉ bỏ sót $434$ mẫu ($48$ mẫu rơi vào \texttt{không liên quan}, $386$ mẫu rơi vào \texttt{tích cực}), đồng thời đạt $F_1 = 0{,}52$ ở lớp thiểu số \texttt{không liên quan} --- mức cao nhất toàn cục.
 
@@ -34,7 +34,7 @@ Weighted avg & 0,89 & 0,89 & 0,88 & 0,88 & 0,89 & 0,88 & 16.717 \\
 }
 \end{table}
 
-\subsubsection{Multinomial Naive Bayes và phân tích các biến thể}
+\subsection{Multinomial Naive Bayes và phân tích các biến thể}
 
 Cấu hình chốt chính thức của Multinomial Naive Bayes sử dụng biểu diễn TF chuẩn hóa $L_2$ kết hợp \textbf{Balanced Weight} (tiên nghiệm cân bằng \texttt{class\_\allowbreak prior=[1/3, 1/3, 1/3]}, tương ứng trọng số mẫu hiệu dụng $7{,}5002$ cho \texttt{không liên quan}, $0{,}7413$ cho \texttt{tiêu cực} và $0{,}6589$ cho \texttt{tích cực}) với $\alpha = 0{,}1$. Trên tập Test, cấu hình này đạt Accuracy $0{,}8656$, $\text{Macro-}F_1 = 0{,}6917$ và $F_{2,\text{neg}} = 0{,}9039$ ($\approx 0{,}9028$ khi ước tính từ báo cáo Precision $0{,}84$ và Recall $0{,}92$ làm tròn hai chữ số).
 
@@ -63,7 +63,7 @@ BoW (\texttt{Count\allowbreak Vectorizer}) + Balanced & 0,8635 & 0,7423 & 0,8794
 }
 \end{table}
 
-\subsubsection{Nhóm mô hình cây (Random Forest, Decision Tree) và K-Nearest Neighbors}
+\subsection{Nhóm mô hình cây (Random Forest, Decision Tree) và K-Nearest Neighbors}
 
 Trên tìm kiếm \texttt{GroupKFold(3)} với $20.000$ mẫu đầu, Random Forest không đạt sàn Precision $0{,}85$ ($\overline{P}_{\text{neg}} = 0{,}7884$, $\overline{R}_{\text{neg}} = 0{,}8694$, $\overline{F}_{2,\text{neg}} = 0{,}8517 \pm 0{,}0077$). Khi khảo sát số lượng cây (Bảng~\ref{tab:rf_trees}), mốc $400$ cây đạt $\overline{F}_{2,\text{neg}} = 0{,}8527$, chỉ nhỉnh hơn $0{,}0002$ so với $200$ cây ($0{,}8525$) trong khi thời gian huấn luyện tăng gần gấp đôi từ $68{,}50\text{ s}$ lên $136{,}01\text{ s}$ mỗi fold; do đó mức $200$ cây được chọn để tối ưu chi phí. Trên tập Test, việc nâng trọng số lớp tiêu cực từ mốc mặc định $1{,}0$ (Accuracy $0{,}8388$, $\text{Macro-}F_1 = 0{,}6947$, Recall $0{,}8824$, Precision $0{,}8231$, $F_{2,\text{neg}} = 0{,}8698$) lên $1{,}6$ giúp cải thiện Recall tiêu cực lên $0{,}8931$ và $F_{2,\text{neg}}$ lên $0{,}8748$, đổi lại Precision giảm nhẹ còn $0{,}8086$ (Accuracy $0{,}8363$, $\text{Macro-}F_1 = 0{,}6943$).
 
@@ -90,7 +90,7 @@ Trên tìm kiếm \texttt{GroupKFold(3)} với $20.000$ mẫu đầu, Random For
 
 Cuối cùng, \textbf{K-Nearest Neighbors} cho kết quả thấp nhất trong sáu thuật toán: đạt $\overline{\text{Macro-}F_1} = 0{,}5531 \pm 0{,}0115$ và $\overline{F}_{2,\text{neg}} = 0{,}6936 \pm 0{,}0061$ trên \texttt{GroupKFold(3)}, rồi đạt Accuracy $0{,}6623$, $\text{Macro-}F_1 = 0{,}5581$ và $F_{2,\text{neg}} = 0{,}6985$ trên Test (Recall tiêu cực $0{,}69$, Precision $0{,}74$). Do khoảng cách Euclid trong không gian thưa hàng nghìn chiều bị chi phối bởi các vectơ bình luận ngắn quanh gốc tọa độ và thiếu \texttt{class\_weight}, KNN gán nhầm tới $2.867$ bình luận vào lớp \texttt{không liên quan} ($994$ mẫu tiêu cực thực tế và $1.421$ mẫu tích cực thực tế), đẩy Precision lớp thiểu số tụt xuống $0{,}16$ ($F_1 = 0{,}25$).
 
-\subsection{So sánh tổng hợp và lựa chọn mô hình chủ lực}
+\section{So sánh tổng hợp và lựa chọn mô hình chủ lực}
 
 Bảng~\ref{tab:all_models_summary}, Hình~\ref{fig:model_comparison}, Hình~\ref{fig:pr_f2_tradeoff} và Hình~\ref{fig:confusion_matrices} tổng hợp toàn diện hiệu năng trên cùng tập kiểm tra của cả sáu mô hình.
 
@@ -139,7 +139,7 @@ Bảng xếp hạng phân tách rõ thành ba tầng hiệu năng: (1) \textbf{n
 \label{fig:confusion_matrices}
 \end{figure}
 
-\subsection{Giải thích độ quan trọng đặc trưng và từ khóa cảm xúc}
+\section{Giải thích độ quan trọng đặc trưng và từ khóa cảm xúc}
 
 Nhằm kiểm chứng cơ chế quyết định bên trong mô hình, nghiên cứu đọc trực tiếp trọng số hồi quy từ tệp triển khai Logistic Regression (\texttt{sentiment\_\allowbreak pipeline\_\allowbreak v3.joblib}) và độ quan trọng Gini từ Random Forest (\texttt{sentiment\_\allowbreak random\_\allowbreak forest\_\allowbreak v3.joblib}) trong thư mục \texttt{inference/} (Hình~\ref{fig:feature_importance} và Bảng~\ref{tab:stat_importance}). Dù các tệp đóng gói này được huấn luyện trên toàn bộ tập sạch phục vụ triển khai, chúng phản ánh trung thực tín hiệu đặc trưng của hai họ thuật toán.
 
@@ -179,7 +179,7 @@ Kết quả giải thích khẳng định mô hình đã học đúng các quy c
   \item \textbf{Đóng góp của bảy đặc trưng thống kê:} Bảy biến bề mặt đóng góp tổng cộng $6{,}89\%$ độ quan trọng Gini trong Random Forest; hai biến độ dài (\texttt{character\_\allowbreak count} và \texttt{word\_\allowbreak count}) cũng giữ hệ số trung bình $|w|$ lớn nhất trong Logistic Regression ($1{,}1071$ và $0{,}7248$), hỗ trợ tách bạch các khiếu nại dài khỏi các bình luận ngắn ngoài lề.
 \end{itemize}
 
-\subsection{Đóng gói hệ thống suy luận và ứng dụng giao diện Gradio}
+\section{Đóng gói hệ thống suy luận và ứng dụng giao diện Gradio}
 
 Toàn bộ pipeline suy luận được chuẩn hóa thành gói Python độc lập trong thư mục \texttt{report/\allowbreak inference/}: \texttt{config.py} lưu nhãn chuẩn, đường dẫn mô hình \texttt{.joblib}, gói từ điển \texttt{preprocess\_\allowbreak v2.joblib} và tham số sáu mô hình; \texttt{preprocessing.py} tái hiện quy trình tiền xử lý qua ba bộ biến đổi tương thích \texttt{scikit-learn} (\texttt{Text\allowbreak Preprocessor}, \texttt{Stat\allowbreak Features}, \texttt{Prepare\allowbreak Raw\allowbreak Text}); \texttt{pipelines.py} và \texttt{train\_\allowbreak and\_\allowbreak save.py} hỗ trợ xuất tệp mô hình theo cờ \texttt{--split train} hoặc \texttt{--split all}; còn \texttt{predictor.py} và \texttt{app.py} cung cấp lớp \texttt{Sentiment\allowbreak Predictor} kèm giao diện web tương tác trên nền Gradio \cite{abid2019gradio}.
 

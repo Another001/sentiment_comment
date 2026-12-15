@@ -1,88 +1,98 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[12pt]{extreport}
+
+\usepackage[utf8]{vietnam}                 % gõ tiếng Việt (pdfLaTeX trên Overleaf)
 
 % ==================== THÔNG TIN NHÓM (SỬA TẠI ĐÂY) ====================
 \newcommand{\GroupName}{Nhóm 17}                    % <--- SỬA TÊN NHÓM
-\newcommand{\AdvisorName}{[Nguyễn Thị Kim Anh]}   % <--- SỬA TÊN GIẢNG VIÊN
+\newcommand{\AdvisorName}{Nguyễn Thị Kim Anh}       % <--- SỬA TÊN GIẢNG VIÊN
 
 \input{preamble}
 
-\begin{document}
-
+% ==================== TÊN GỌI TIẾNG VIỆT ====================
 \renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\chaptername}{Chương}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
 
-% ==============================================================================
-% TRANG 1: TRANG BÌA (CHUẨN KHUNG VIỀN ĐÔI HUST / SOICT)
-% ==============================================================================
+% ==================== ĐẦU / CHÂN TRANG ====================
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Nhập môn Học máy và Khai phá dữ liệu}
+\cfoot{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA
+% =====================================================================
 \thispagestyle{empty}
-\begin{tikzpicture}[remember picture, overlay]
-  \draw[line width=1.2pt]
-    ($(current page.north west)+(1.5cm,-1.5cm)$)
-    rectangle
-    ($(current page.south east)+(-1.5cm,1.5cm)$);
-  \draw[line width=0.5pt]
-    ($(current page.north west)+(1.68cm,-1.68cm)$)
-    rectangle
-    ($(current page.south east)+(-1.68cm,1.68cm)$);
-\end{tikzpicture}
+\thisfancypage{
+	\setlength{\fboxsep}{0pt}
+	\fbox}{}
 
 \begin{center}
-  \vspace*{0.15cm}
-  {\large Hanoi University of Science and Technology}\\[0.15cm]
-  {\normalsize SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY}\\[0.15cm]
-  {\normalsize *******************}
-
-  \vspace{0.7cm}
-  \includegraphics[width=3.2cm]{figures/logo_hust.png}
-
-  \vspace{0.7cm}
-  {\Large\textbf{REPORT}}\\[0.35cm]
-  {\large\textbf{\GroupName}}
-
-  \vspace{0.6cm}
-  {\Large\textbf{Sentiment Classification of Google Play Game Reviews}}\\[0.2cm]
-  {\Large\textbf{Using Machine Learning}}\\[0.25cm]
-  {\large\textbf{(Prioritizing Negative Player Feedback Detection)}}
-
-  \vspace{0.7cm}
-  {\normalsize Môn học: Nhập môn Học máy và khai phá dữ liệu}
-
-  \vspace{0.9cm}
-  % <--- SỬA HỌ TÊN & MSSV TẠI ĐÂY
-  \begin{tabular}{L{6.0cm} L{3.2cm}}
-    \textbf{Authors:} & \textbf{Student IDs:} \\[0.15cm]
-    Lê Quang Lộc & 202416265 \\[0.1cm]
-    Nguyễn Thái Bình & 202416136 \\[0.1cm]
-    Vũ Hoàng Dương & 202416175 \\[0.1cm]
-    Đỗ Lê Hoàng & 202416208 \\[0.1cm]
-    Hà Đức Duy & 202416182 \\
-  \end{tabular}
-
-  \vfill
-  {\normalsize \textbf{Giảng viên hướng dẫn:} \AdvisorName}
-  \vspace*{0.3cm}
+	{\fontsize{13pt}{1}\selectfont\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[0.1cm]
+	{\fontsize{13pt}{1}\selectfont\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[0.15cm]
+	\textbf{---------------  o0o  ---------------}\\[0.4cm]
+	\includegraphics[width=2.6cm]{figures/logo_bk.jpg}\\[0.5cm]
+	{\large\textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[0.15cm]
+	{\large\textbf{NHẬP MÔN HỌC MÁY VÀ KHAI PHÁ DỮ LIỆU (IT3190)}}\\[0.5cm]
+	{\large\textbf{Phân loại cảm xúc bình luận trò chơi Google Play}}\\[0.15cm]
+	{\large\textbf{bằng học máy -- ưu tiên phát hiện phản hồi tiêu cực}}\\[0.4cm]
 \end{center}
-\clearpage
 
-% ==============================================================================
-% TRANG 2: BẢNG PHÂN CÔNG CÔNG VIỆC
-% ==============================================================================
-\setcounter{page}{2}
+\begin{flushleft}
+\hspace{1.5cm}\textbf{Giảng viên hướng dẫn:}\hspace{0.2cm}\AdvisorName\\[0.15cm]
+\hspace{1.5cm}\textbf{Mã lớp:}\hspace{0.2cm}......\\[0.15cm]
+\hspace{1.5cm}\textbf{Nhóm sinh viên thực hiện:}\\[0.1cm]
+\end{flushleft}
+\begin{center}
+\begin{tabular}{l l}
+	\toprule
+	\textbf{Họ và tên} & \textbf{MSSV} \\
+	\midrule
+	Lê Quang Lộc     & 202416265 \\
+	Nguyễn Thái Bình & 202416136 \\
+	Vũ Hoàng Dương   & 202416175 \\
+	Đỗ Lê Hoàng      & 202416208 \\
+	Hà Đức Duy       & 202416182 \\
+	\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\textbf{\large Hà Nội -- 2026}
+\end{center}
+
+% =====================================================================
+%  PHẦN ĐẦU
+% =====================================================================
+\newpage
+\pagenumbering{roman}
 \input{chapters/00_task_assignment}
 \clearpage
-
-% ==============================================================================
-% TRANG 3-4: MỤC LỤC (3 CẤP ĐỒNG BỘ MẪU BÁO CÁO)
-% ==============================================================================
 \setcounter{tocdepth}{3}
 \tableofcontents
-\clearpage
+\listoffigures
+\listoftables
 
-% ==============================================================================
-% NỘI DUNG CHÍNH (6 CHƯƠNG GỌN NHẸ, DỄ CHIA NHÓM CHỈNH SỬA)
-% ==============================================================================
+\newpage
+\pagenumbering{arabic}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Báo cáo trình bày một quy trình học máy có giám sát cho bài toán phân loại cảm xúc bình luận trò chơi trên Google Play thành ba nhãn \texttt{tích cực}, \texttt{tiêu cực} và \texttt{không liên quan}, đặt trọng tâm vào việc phát hiện tối đa phản hồi tiêu cực nhằm hỗ trợ đội ngũ phát triển khắc phục sự cố. Dữ liệu gồm $79.291$ bình luận tiếng Anh thuộc $414$ trò chơi, được thu thập từ ba bảng xếp hạng thị trường Hoa Kỳ, gán nhãn thuần văn bản không dựa vào điểm sao và làm sạch qua hai tầng lọc trùng. Mỗi bình luận được biểu diễn bằng vectơ tần suất từ n-gram chuẩn hóa $L_2$ (bỏ thành phần IDF) kết hợp bảy đặc trưng thống kê bề mặt. Sáu thuật toán gồm Logistic Regression, LinearSVC, Multinomial Naive Bayes, Decision Tree, Random Forest và K-Nearest Neighbors được huấn luyện và đánh giá trên cùng một cách chia theo nhóm trò chơi, với tiêu chí tối ưu $F_2$ của lớp tiêu cực dưới ràng buộc ngưỡng sàn độ chính xác. Kết quả cho thấy Logistic Regression đạt hiệu năng toàn diện nhất với $F_{2,\text{neg}} = 0{,}9211$, $\text{Macro-}F_1 = 0{,}7750$ và Accuracy $0{,}8878$ trên tập kiểm tra. Mô hình chủ lực cùng chốt chặn tiền kiểm được đóng gói thành một ứng dụng suy luận tương tác bằng Gradio.
+
+% =====================================================================
+%  NỘI DUNG CHÍNH (6 CHƯƠNG)
+% =====================================================================
 \input{chapters/01_introduction}
 \input{chapters/02_dataset_labeling}
 \input{chapters/03_preprocessing_eda}
@@ -90,11 +100,11 @@
 \input{chapters/05_experiments_demo}
 \input{chapters/06_conclusion}
 
-% ==============================================================================
-% TÀI LIỆU THAM KHẢO
-% ==============================================================================
+% =====================================================================
+%  TÀI LIỆU THAM KHẢO
+% =====================================================================
 \clearpage
-\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\addcontentsline{toc}{chapter}{\bibname}
 \begin{thebibliography}{9}
 
 \bibitem{pedregosa2011scikit}

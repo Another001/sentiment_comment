@@ -1,7 +1,7 @@
 \clearpage
-\section{Kết luận và hướng phát triển}
+\chapter{Kết luận và hướng phát triển}
 
-\subsection{Tổng kết kết quả nghiên cứu}
+\section{Tổng kết kết quả nghiên cứu}
 
 Nghiên cứu này đã xây dựng hoàn chỉnh một hệ thống học máy phục vụ bài toán phân loại cảm xúc bình luận trò chơi trên Google Play, đặt trọng tâm nghiệp vụ vào việc phát hiện tối đa phản hồi tiêu cực nhằm hỗ trợ đội ngũ phát triển khắc phục sự cố và cải thiện sản phẩm. Xuyên suốt từ khâu thu thập dữ liệu, thiết kế quy chuẩn gán nhãn, tiền xử lý ngôn ngữ chuyên biệt đến đánh giá thực nghiệm sáu thuật toán và đóng gói ứng dụng suy luận, nghiên cứu rút ra ba kết luận trọng tâm:
 
@@ -11,7 +11,7 @@ Nghiên cứu này đã xây dựng hoàn chỉnh một hệ thống học máy 
   \item \textbf{Mô hình tuyến tính điều chuẩn $L_2$ vượt trội trên không gian n-gram thưa:} Trong sáu mô hình thử nghiệm trên cùng tập kiểm tra ($16.717$ mẫu), \textbf{Logistic Regression} đạt kết quả toàn diện nhất với $F_{2,\text{neg}} = 0{,}9211$ (Recall $0{,}94$, Precision $0{,}85$), $\text{Macro-}F_1 = 0{,}7750$, Accuracy $0{,}8878$ và là mô hình duy nhất vượt ngưỡng sàn kiểm định chéo Precision $0{,}85$ ($\overline{P}_{\text{neg}} = 0{,}8510$). LinearSVC bám sát về $F_{2,\text{neg}}$ ($0{,}9153$) và nhỉnh hơn nhẹ về Accuracy ($0{,}8885$); Multinomial NB Balanced Weight đạt $F_{2,\text{neg}} = 0{,}9039$ nhưng yếu ở lớp thiểu số; trong khi Random Forest, Decision Tree và KNN kém hiệu quả hơn trên ma trận thưa nhiều chiều. Toàn bộ mô hình chủ lực đã được đóng gói sạch sẽ cùng chốt chặn \textit{Guard} trên giao diện Gradio.
 \end{enumerate}
 
-\subsection{Hạn chế của nghiên cứu hiện tại}
+\section{Hạn chế của nghiên cứu hiện tại}
 
 Bên cạnh các kết quả đạt được, hệ thống vẫn tồn tại ba giới hạn chính cần tiếp tục hoàn thiện:
 \begin{enumerate}
@@ -20,7 +20,7 @@ Bên cạnh các kết quả đạt được, hệ thống vẫn tồn tại ba 
   \item \textbf{Giới hạn ngữ nghĩa của biểu diễn túi từ n-gram và lấy mẫu theo thời gian:} Vectơ TF $(1, 2)$ chưa nắm bắt trọn vẹn các quan hệ phụ thuộc xa, lối nói mỉa mai tinh vi hoặc hàm ý ẩn dụ nhiều tầng. Đồng thời, việc thu thập bình luận theo tiêu chí mới nhất (\texttt{SORT="NEWEST"}) có thể làm dữ liệu chịu ảnh hưởng cục bộ từ trạng thái bản cập nhật tại thời điểm lấy mẫu.
 \end{enumerate}
 
-\subsection{Định hướng phát triển tương lai}
+\section{Định hướng phát triển tương lai}
 
 Để nâng cao độ chính xác và giá trị triển khai thực tế cho đội ngũ phát triển trò chơi, nghiên cứu đề xuất bốn hướng mở rộng tiếp theo:
 \begin{enumerate}
