@@ -3,19 +3,19 @@
 
 \section{Chiến lược thu thập dữ liệu và cấu trúc trường dữ liệu thô}
 
-Dữ liệu thô của dự án được thu thập trực tiếp từ cửa hàng ứng dụng Google Play thông qua kịch bản \texttt{crawl\_\allowbreak gplay\_\allowbreak simple.py} sử dụng thư viện \texttt{gplay\_\allowbreak scraper}. Để bảo đảm độ phủ đa dạng về thể loại và quy mô người chơi, kịch bản truy vấn đồng thời ba bảng xếp hạng hàng đầu thuộc danh mục \texttt{GAME} tại thị trường Hoa Kỳ (\texttt{country="us"}) với giao diện tiếng Anh (\texttt{lang="en"}). Quy trình thu thập thực thi qua bốn bước tuần tự:
+Dữ liệu thô của dự án được thu thập trực tiếp từ cửa hàng ứng dụng Google Play thông qua một chương trình thu thập sử dụng thư viện \texttt{gplay\_\allowbreak scraper}. Để bảo đảm độ phủ đa dạng về thể loại và quy mô người chơi, kịch bản truy vấn đồng thời ba bảng xếp hạng hàng đầu thuộc danh mục \texttt{GAME} tại thị trường Hoa Kỳ (\texttt{country="us"}) với giao diện tiếng Anh (\texttt{lang="en"}). Quy trình thu thập thực thi qua bốn bước tuần tự:
 \begin{enumerate}
-  \item \textbf{Tổng hợp danh sách trò chơi:} Hàm \texttt{crawl\_\allowbreak top\_\allowbreak charts()} lấy tối đa $150$ trò chơi ở từng bảng theo thứ tự \texttt{TOP\_FREE} $\rightarrow$ \texttt{TOP\_PAID} $\rightarrow$ \texttt{TOP\_GROSSING}.
-  \item \textbf{Khử trùng định danh và chuẩn hóa lượt tải:} Hàm \texttt{build\_\allowbreak mapping()} loại bỏ mã \texttt{appId} trùng giữa các bảng xếp hạng bằng cách giữ lần xuất hiện đầu tiên, chuyển đổi chuỗi lượt cài đặt (như \texttt{"10,000,000+"}) sang số nguyên (mặc định $0$ nếu khuyết thiếu) và lưu tệp ánh xạ \texttt{game\_\allowbreak mapping(v3).json}.
-  \item \textbf{Thu thập phân tầng theo độ phổ biến:} Hàm \texttt{crawl\_\allowbreak reviews()} duyệt từng trò chơi với tiêu chí sắp xếp mới nhất (\texttt{SORT="NEWEST"}). Các trò chơi có trên $1.000.000$ lượt tải được lấy tối đa $400$ bình luận, nhóm còn lại lấy tối đa $150$ bình luận. Nếu phát sinh lỗi mạng ở một trò chơi, hệ thống ghi nhận thông báo và bỏ qua nhằm duy trì tiến trình.
-  \item \textbf{Xuất dữ liệu chuẩn hóa ký tự:} Hàm \texttt{write\_csv()} ghi toàn bộ bản ghi ra tệp \texttt{crawl\_\allowbreak data\_\allowbreak v3.csv} với mã hóa \texttt{utf-8-sig}.
+  \item \textbf{Tổng hợp danh sách trò chơi:} Chương trình lấy tối đa $150$ trò chơi ở từng bảng theo thứ tự \texttt{TOP\_FREE} $\rightarrow$ \texttt{TOP\_PAID} $\rightarrow$ \texttt{TOP\_GROSSING}.
+  \item \textbf{Khử trùng định danh và chuẩn hóa lượt tải:} Bước này loại bỏ mã \texttt{appId} trùng giữa các bảng xếp hạng bằng cách giữ lần xuất hiện đầu tiên và chuyển đổi chuỗi lượt cài đặt (như \texttt{"10,000,000+"}) sang số nguyên (mặc định $0$ nếu khuyết thiếu).
+  \item \textbf{Thu thập phân tầng theo độ phổ biến:} Chương trình duyệt từng trò chơi với tiêu chí sắp xếp mới nhất (\texttt{SORT="NEWEST"}). Các trò chơi có trên $1.000.000$ lượt tải được lấy tối đa $400$ bình luận, nhóm còn lại lấy tối đa $150$ bình luận. Nếu phát sinh lỗi mạng ở một trò chơi, hệ thống ghi nhận thông báo và bỏ qua nhằm duy trì tiến trình.
+  \item \textbf{Lưu dữ liệu chuẩn hóa ký tự:} Toàn bộ bản ghi được lưu ra tệp dữ liệu thô dạng CSV với mã hóa \texttt{utf-8-sig}.
 \end{enumerate}
 
 Một lưu ý phương pháp luận là tiêu chí \texttt{SORT="NEWEST"} ưu tiên bình luận mới đăng thay vì nhóm bình luận được bình chọn hữu ích nhất. Lựa chọn này phản ánh trung thực dòng phản hồi tự nhiên theo thời gian thực (bao gồm cả câu rất ngắn hoặc cảm tính), nhưng có thể làm phân bố dữ liệu chịu ảnh hưởng cục bộ từ tình trạng phiên bản trò chơi tại thời điểm thu thập. Các tham số cấu hình và mô tả $11$ trường dữ liệu thô được trình bày trong Bảng~\ref{tab:crawl_params} và Bảng~\ref{tab:raw_schema}.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\caption{Tham số cấu hình thu thập dữ liệu trên Google Play (\texttt{crawl\_\allowbreak gplay\_\allowbreak simple.py})}
+\caption{Tham số cấu hình thu thập dữ liệu trên Google Play}
 \label{tab:crawl_params}
 \renewcommand{\arraystretch}{1.2}
 {\small
@@ -30,13 +30,13 @@ Tiêu chí sắp xếp bình luận & \texttt{SORT = "NEWEST"} \\
 Ngưỡng phân tầng lượt cài đặt & \texttt{INSTALL\_\allowbreak THRESHOLD = 1.000.000} \\
 Số bình luận cho nhóm $> 1.000.000$ lượt tải & \texttt{REVIEWS\_BIG = 400} \\
 Số bình luận cho nhóm $\le 1.000.000$ lượt tải & \texttt{REVIEWS\_SMALL = 150} \\
-Tệp ánh xạ và dữ liệu đầu ra & \texttt{game\_\allowbreak mapping(v3).json}, \texttt{crawl\_\allowbreak data\_\allowbreak v3.csv} \\
+Định dạng đầu ra & Danh mục trò chơi và tệp dữ liệu thô dạng CSV \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Cấu trúc các trường dữ liệu thô thu thập từ Google Play}
 \label{tab:raw_schema}
@@ -76,11 +76,11 @@ Tệp ánh xạ và dữ liệu đầu ra & \texttt{game\_\allowbreak mapping(v3
 
 Trên cửa hàng ứng dụng, nhiều người chơi viết các câu ngắn lặp lại nguyên văn giữa nhiều trò chơi khác nhau (như \texttt{"Good game"}, \texttt{"Love it"} hoặc các mẫu sao chép hàng loạt). Nếu giữ nguyên các bản sao giống hệt nhau, tập dữ liệu sẽ phát sinh trùng lặp chéo giữa tập huấn luyện và tập kiểm tra, gây đánh giá sai lệch khả năng tổng quát hóa của mô hình.
 
-Trước khi gán nhãn, kịch bản \texttt{filter\_\allowbreak duplicate\_\allowbreak content.py} lọc trùng tầng 1 dựa trên khóa chuẩn hóa sơ cấp L1 qua bốn quy tắc: (1) cắt khoảng trắng hai đầu (\texttt{strip}), đưa về chữ thường (\texttt{lowercase}) và gộp chuỗi khoảng trắng liên tiếp bằng \texttt{\textbackslash s+}; (2) bảo toàn dấu câu và emoji để giữ nguyên sắc thái khác biệt giữa \texttt{"Good !"} và \texttt{"Good :))"}; (3) giữ lại bản ghi xuất hiện đầu tiên đối với mỗi khóa L1 khác rỗng và tách toàn bộ bản trùng ra tệp riêng; (4) không gộp các dòng có \texttt{content} rỗng hoặc \texttt{NaN} ở tầng này, đồng thời tự động ánh xạ ngược \texttt{appId} từ cột \texttt{name} dựa theo tệp danh mục trò chơi nếu dữ liệu đầu vào bị khuyết cột định danh.
+Trước khi gán nhãn, một bước lọc trùng tầng 1 dựa trên khóa chuẩn hóa sơ cấp L1 được thực hiện qua bốn quy tắc: (1) cắt khoảng trắng hai đầu (\texttt{strip}), đưa về chữ thường (\texttt{lowercase}) và gộp chuỗi khoảng trắng liên tiếp bằng \texttt{\textbackslash s+}; (2) bảo toàn dấu câu và emoji để giữ nguyên sắc thái khác biệt giữa \texttt{"Good !"} và \texttt{"Good :))"}; (3) giữ lại bản ghi xuất hiện đầu tiên đối với mỗi khóa L1 khác rỗng và tách toàn bộ bản trùng ra riêng; (4) không gộp các dòng có \texttt{content} rỗng hoặc \texttt{NaN} ở tầng này, đồng thời tự động ánh xạ ngược \texttt{appId} từ cột \texttt{name} dựa theo danh mục trò chơi nếu dữ liệu đầu vào bị khuyết cột định danh.
 
 \section{Quy chuẩn gán nhãn thuần văn bản}
 
-Sau bước lọc trùng sơ cấp, các thành viên trong nhóm chia nhau gán nhãn tập bình luận theo bộ quy tắc chuyên gia trong tệp \texttt{label\_\allowbreak rule.txt}, kết hợp rà soát thủ công các trường hợp xung đột nhãn ở bước lọc trùng kế tiếp. Nguyên tắc nền tảng bất biến là \textbf{gán nhãn thuần túy dựa trên nội dung văn bản, tuyệt đối không căn cứ vào điểm sao (\texttt{score})}. Thực tế cho thấy nhiều người chơi chấm $4$ hoặc $5$ sao để ủng hộ nhà phát triển nhưng nội dung lại phàn nàn gay gắt về lỗi kỹ thuật hoặc quảng cáo; ngược lại, có những bình luận $1$ sao chỉ ghi lời chào hoặc nội dung ngoài lề.
+Sau bước lọc trùng sơ cấp, các thành viên trong nhóm chia nhau gán nhãn tập bình luận theo một bộ quy tắc chuyên gia định trước, kết hợp rà soát thủ công các trường hợp xung đột nhãn ở bước lọc trùng kế tiếp. Nguyên tắc nền tảng bất biến là \textbf{gán nhãn thuần túy dựa trên nội dung văn bản, tuyệt đối không căn cứ vào điểm sao (\texttt{score})}. Thực tế cho thấy nhiều người chơi chấm $4$ hoặc $5$ sao để ủng hộ nhà phát triển nhưng nội dung lại phàn nàn gay gắt về lỗi kỹ thuật hoặc quảng cáo; ngược lại, có những bình luận $1$ sao chỉ ghi lời chào hoặc nội dung ngoài lề.
 
 Bộ quy chuẩn định nghĩa bốn nhãn chuỗi tiếng Việt, trong đó ba nhãn đầu tiên được giữ lại cho học máy:
 \begin{itemize}
@@ -94,9 +94,9 @@ Một quy định cứng quan trọng là \textbf{mỗi bình luận luôn đư�
 
 Để bảo đảm nhất quán trên hàng chục nghìn mẫu, quy trình quyết định dừng ngay tại điều kiện đầu tiên thỏa mãn theo năm bước: (1) không phải tiếng Anh $\rightarrow$ \texttt{bỏ qua}; (2) không chứa cảm xúc hay nhận định về trải nghiệm game $\rightarrow$ \texttt{không liên quan}; (3) tồn tại ít nhất một \textbf{khiếu nại nghiêm trọng} $\rightarrow$ \texttt{tiêu cực} bất kể có kèm lời khen hay không; (4) có \textbf{lời khen rõ ràng} (\textit{good, great, fun, love, awesome, amazing, addictive}) và không có khiếu nại nghiêm trọng $\rightarrow$ \texttt{tích cực}; (5) trường hợp còn lại $\rightarrow$ \texttt{tiêu cực}. Trong đó, \textbf{khiếu nại nghiêm trọng} bao gồm: không mở được game, văng ứng dụng (\textit{crash}), giật lag nặng, mất tài khoản, ép nạp/\textit{pay-to-win}, quảng cáo dày đặc chặn tiến trình, bản cập nhật làm hỏng trò chơi hoặc chê trò chơi tệ/lừa đảo; ngược lại, \textbf{khiếu nại vừa phải} (ít cập nhật nhưng vẫn chơi ổn, góp ý thêm màn chơi, nhắc lỗi vặt trên nền trải nghiệm tốt) không phủ định lời khen rõ ràng. Quy chuẩn cũng xử lý tường minh ngữ dụng miền game: \texttt{"addictive"} hoặc \texttt{"can't stop playing"} mang nhãn \texttt{tích cực}, câu hỏi tu từ bực bội và lời mỉa mai mang nhãn \texttt{tiêu cực}. Bảng~\ref{tab:labeling_examples} minh họa tám ca điển hình.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\caption{Một số ví dụ chuẩn hóa trong bộ quy tắc gán nhãn (\texttt{label\_\allowbreak rule.txt})}
+\caption{Một số ví dụ chuẩn hóa trong bộ quy tắc gán nhãn}
 \label{tab:labeling_examples}
 \renewcommand{\arraystretch}{1.2}
 {\small

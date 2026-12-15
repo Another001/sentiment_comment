@@ -33,7 +33,7 @@ với $y_c^{(i)} \in \{+1, -1\}$. Khác với Logistic Regression tối ưu log-
   \item \textbf{Hạn chế:} Không xuất trực tiếp xác suất hậu nghiệm (\texttt{predict\_\allowbreak proba}), đòi hỏi bổ sung bước hiệu chỉnh xác suất nếu cần xếp hạng độ tin cậy của dự đoán.
 \end{itemize}
 
-\subsection{Phân loại Bayes ngây thơ đa thức (\textit{Multinomial Naive Bayes})}
+\subsection{Phân loại Naive Bayes đa thức (\textit{Multinomial Naive Bayes})}
 
 \textit{Multinomial Naive Bayes} (MNB) là mô hình sinh xác suất kinh điển cho phân loại văn bản \cite{mccallum1998comparison}, giả định các thành phần đặc trưng $x_j \ge 0$ độc lập có điều kiện khi biết nhãn lớp $y = c$. Với xác suất tiên nghiệm $\pi_c = P(y = c)$, quy tắc quyết định theo định lý Bayes có dạng:
 \begin{equation}

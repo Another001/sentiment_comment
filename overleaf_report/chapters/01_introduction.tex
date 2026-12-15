@@ -34,15 +34,15 @@ Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học 
   },
   arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=black!75}
 ]
-  \node[box] (crawl) {\textbf{1. Thu thập dữ liệu}\\Google Play Top Charts\\(\texttt{crawl\_gplay\_simple.py})};
-  \node[box, right=of crawl] (dedup1) {\textbf{2. Lọc trùng tầng 1}\\Chuẩn hóa L1 mức thô\\(\texttt{filter\_duplicate\_}\\\texttt{content.py})};
-  \node[box, right=of dedup1] (label) {\textbf{3. Gán nhãn dữ liệu}\\Nhóm chia nhau gán theo quy tắc\\(\texttt{label\_rule.txt})};
+  \node[box] (crawl) {\textbf{1. Thu thập dữ liệu}\\Google Play Top Charts};
+  \node[box, right=of crawl] (dedup1) {\textbf{2. Lọc trùng tầng 1}\\Chuẩn hóa L1 mức thô};
+  \node[box, right=of dedup1] (label) {\textbf{3. Gán nhãn dữ liệu}\\Gán theo quy tắc định trước};
   \node[stage, right=of label] (prep) {\textbf{4. Tiền xử lý \& Đặc trưng}\\SymSpell, POS, Lemma\\+ 7 đặc trưng thống kê};
 
   \node[stage, below=0.85cm of prep] (dedup2) {\textbf{5. Lọc trùng tầng 2}\\Bầu nhãn đa số \& gán tay\\(79.291 mẫu / 414 game)};
   \node[stage, left=of dedup2] (split) {\textbf{6. Phân tách dữ liệu}\\ \texttt{GroupShuffleSplit}\\Theo tên game (80/20)};
   \node[deploy, left=of split] (train) {\textbf{7. Huấn luyện \& Chọn}\\TF ($L_2$) + Scaler + 6 mô hình\\Tối ưu $F_2$ lớp \texttt{tiêu cực}};
-  \node[deploy, left=of train] (gradio) {\textbf{8. Đóng gói suy luận}\\Chốt chặn Guard + Gradio\\(\texttt{inference/app.py})};
+  \node[deploy, left=of train] (gradio) {\textbf{8. Đóng gói suy luận}\\Chốt chặn Guard + Gradio};
 
   \draw[arr] (crawl) -- (dedup1);
   \draw[arr] (dedup1) -- (label);

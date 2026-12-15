@@ -3,13 +3,13 @@
 
 \section{Chuỗi tiền xử lý văn bản chuyên biệt miền trò chơi}
 
-Toàn bộ công đoạn làm sạch văn bản sau gán nhãn, chuẩn hóa ngôn ngữ, trích xuất đặc trưng thống kê và lọc trùng tầng 2 được thực hiện thống nhất trong sổ tay \texttt{sentiment\_\allowbreak features\_\allowbreak v2.ipynb}, xuất ra tệp dữ liệu sạch \texttt{cleaned\_\allowbreak data\_\allowbreak v2\_\allowbreak update.csv}. Do đánh giá trò chơi trên Google Play chứa nhiều tiếng lóng, viết tắt thông tục, kéo dài ký tự biểu cảm và thuật ngữ chuyên ngành (\textit{gacha}, \textit{p2w}, \textit{nerf}, \textit{laggy}), hàm \texttt{preprocess\_\allowbreak text} chuẩn hóa từng bình luận qua tám bước tuần tự:
+Toàn bộ công đoạn làm sạch văn bản sau gán nhãn, chuẩn hóa ngôn ngữ, trích xuất đặc trưng thống kê và lọc trùng tầng 2 được thực hiện trong một quy trình thống nhất và xuất ra tập dữ liệu sạch. Do đánh giá trò chơi trên Google Play chứa nhiều tiếng lóng, viết tắt thông tục, kéo dài ký tự biểu cảm và thuật ngữ chuyên ngành (\textit{gacha}, \textit{p2w}, \textit{nerf}, \textit{laggy}), quy trình chuẩn hóa từng bình luận qua tám bước tuần tự:
 \begin{enumerate}
   \item \textbf{Chuyển chữ thường và chuẩn hóa dấu nháy:} Đưa toàn bộ chuỗi về chữ thường và quy đổi dấu nháy đơn cong (\texttt{U+2019}) về dấu nháy thẳng \texttt{'}.
   \item \textbf{Co gọn ký tự lặp biểu cảm:} Rút gọn chuỗi có từ ba ký tự giống nhau trở lên về hai ký tự bằng biểu thức \texttt{re.sub(r'(.)\textbackslash 1\{2,\}', r'\textbackslash 1\textbackslash 1', text)} (ví dụ \texttt{sooooo} $\rightarrow$ \texttt{soo}), vừa giữ sắc thái nhấn mạnh vừa tránh phình to từ điển.
   \item \textbf{Mở rộng dạng viết tắt:} Chuyển đổi $41$ cặp phủ định và rút gọn phổ biến về dạng đầy đủ (như \texttt{isn't} $\rightarrow$ \texttt{is not}, \texttt{don't} $\rightarrow$ \texttt{do not}, \texttt{can't} $\rightarrow$ \texttt{can not}), bảo toàn trọn vẹn từ phủ định \texttt{not} cho bước sinh bigram.
   \item \textbf{Tách từ (\textit{tokenization}):} Sử dụng mẫu \texttt{[a-z0-9]+(?:'[a-z]+)?} để giữ nguyên các thuật ngữ ghép chữ và số quen thuộc như \texttt{p2w}, \texttt{f2p} hay chỉ số phiên bản.
-  \item \textbf{Sửa chính tả an toàn bằng SymSpell \cite{garbe2012symspell}:} Áp dụng từ điển tần suất tiếng Anh (\texttt{frequency\_\allowbreak dictionary\_\allowbreak en\_\allowbreak 82\_\allowbreak 765.txt}) với khoảng cách chỉnh sửa tối đa bằng $1$ (\texttt{SPELL\_\allowbreak MAX\_\allowbreak EDIT\_\allowbreak DISTANCE = 1}) kèm ba lớp bảo vệ nhằm tránh sửa nhầm thuật ngữ game: (i) bỏ qua mọi từ chứa chữ số hoặc có độ dài $\le 2$; (ii) giữ nguyên $56$ từ khóa trong \texttt{MANUAL\_\allowbreak WHITELIST} (\texttt{gacha}, \texttt{p2w}, \texttt{f2p}, \texttt{devs}, \texttt{nerf}, \texttt{buff}, \texttt{laggy}, \texttt{buggy}, \texttt{paywall}, \texttt{microtransaction}) cùng mọi từ xuất hiện từ $5$ lần trở lên (\texttt{AUTO\_\allowbreak WHITELIST\_\allowbreak MIN\_\allowbreak COUNT = 5}); (iii) chỉ thay bằng gợi ý tần suất cao nhất khi từ chưa xuất hiện trong từ điển gốc.
+  \item \textbf{Sửa chính tả an toàn bằng SymSpell \cite{garbe2012symspell}:} Áp dụng một từ điển tần suất tiếng Anh với khoảng cách chỉnh sửa tối đa bằng $1$, kèm ba lớp bảo vệ nhằm tránh sửa nhầm thuật ngữ game: (i) bỏ qua mọi từ chứa chữ số hoặc có độ dài $\le 2$; (ii) giữ nguyên $56$ từ khóa chuyên ngành (\texttt{gacha}, \texttt{p2w}, \texttt{f2p}, \texttt{devs}, \texttt{nerf}, \texttt{buff}, \texttt{laggy}, \texttt{buggy}, \texttt{paywall}, \texttt{microtransaction}) cùng mọi từ xuất hiện từ $5$ lần trở lên; (iii) chỉ thay bằng gợi ý tần suất cao nhất khi từ chưa xuất hiện trong từ điển gốc.
   \item \textbf{Bảo toàn từ dừng (\textit{stopwords}):} Khác với các quy trình phân loại chủ đề thông thường, mã nguồn \textbf{chủ đích giữ lại toàn bộ từ dừng}. Trong phân tích cảm xúc bình luận trò chơi, các từ như \texttt{so}, \texttt{but}, \texttt{not}, \texttt{no}, \texttt{too} đóng vai trò quyết định để biểu đạt mức độ và mệnh đề tương phản (ví dụ \textit{``fun game but too many ads''}); việc xóa từ dừng làm đảo ngược hoặc mờ nhạt ngữ nghĩa cảm xúc.
   \item \textbf{Gán nhãn từ loại và đưa về dạng gốc:} Gán nhãn từ loại bằng \texttt{nltk.pos\_tag}, ánh xạ về bốn nhóm danh từ, động từ, tính từ, trạng từ rồi chuẩn hóa từ gốc bằng \texttt{WordNet\allowbreak Lemmatizer} trong NLTK \cite{bird2009natural}.
   \item \textbf{Hậu xử lý và bảo vệ quyền riêng tư (PII):} Loại bỏ mọi ký tự ngoài tập \texttt{[a-z0-9]} phát sinh sau lemmatization, ghép chuỗi bằng khoảng trắng đơn và xóa hoàn toàn hai cột định danh cá nhân \texttt{userName}, \texttt{userImage}.
@@ -34,12 +34,12 @@ Loại bản ghi ngoài 3 nhãn hợp lệ (chủ yếu nhãn \texttt{bỏ qua})
 Số bình luận hợp lệ ban đầu (trước làm sạch văn bản) & 84.828 \\
 Loại bản ghi trở thành chuỗi rỗng sau tiền xử lý & $-688$ \\
 Số bản ghi còn lại trước lọc trùng tầng 2 & 84.140 \\
-Loại do trùng \texttt{content\_\allowbreak processed} (lưu tại \texttt{removed\_\allowbreak records.csv}) & $-4.786$ \\
-Loại tạm do hòa phiếu nhãn (lưu tại \texttt{removed\_\allowbreak records.csv}) & $-117$ \\
+Loại do trùng \texttt{content\_\allowbreak processed} (tách riêng để rà soát) & $-4.786$ \\
+Loại tạm do hòa phiếu nhãn (tách riêng để rà soát) & $-117$ \\
 Số bản ghi sau lọc trùng tự động tầng 2 & 79.237 \\
-Bổ sung từ rà soát thủ công (\texttt{mannual\_\allowbreak label\_\allowbreak same\_\allowbreak label.csv}, sau gộp trùng) & $+54$ \\
+Bổ sung từ rà soát thủ công (sau gộp trùng) & $+54$ \\
 \midrule
-\textbf{Tổng số bản ghi trong tập sạch cuối (\texttt{cleaned\_\allowbreak data\_\allowbreak v2\_\allowbreak update.csv})} & \textbf{79.291} \\
+\textbf{Tổng số bản ghi trong tập sạch cuối} & \textbf{79.291} \\
 \bottomrule
 \end{tabularx}
 }

@@ -11,7 +11,7 @@ Trên kiểm định chéo \texttt{GroupKFold(3)} toàn tập Train ($62.574$ m�
 
 Trong khi đó, \textit{LinearSVC} tìm kiếm siêu tham số trên $20.000$ dòng đầu đạt $\overline{F}_{2,\text{neg}} = 0{,}8949 \pm 0{,}0074$ và $\overline{P}_{\text{neg}} = 0{,}8395$ (thiếu $0{,}0105$ so với sàn $0{,}85$, kích hoạt cơ chế dự phòng). Sau khi huấn luyện lại trên toàn tập Train, LinearSVC đạt Accuracy cao nhất trong sáu mô hình ($0{,}8885$) và Precision tiêu cực $0{,}87$, nhưng thấp hơn Logistic Regression ở $F_{2,\text{neg}}$ ($0{,}9153$) và $\text{Macro-}F_1$ ($0{,}7489$, $F_1$ lớp \texttt{không liên quan} đạt $0{,}44$).
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Báo cáo phân loại trên tập Test của hai mô hình tuyến tính dẫn đầu ($N = 16.717$)}
 \label{tab:linear_reports}
@@ -44,7 +44,7 @@ Bảng~\ref{tab:mnb_ablation} đối chiếu cấu hình chốt với hai biến
   \item \textbf{Biến thể Bag-of-Words (\texttt{Count\allowbreak Vectorizer} + Balanced Weight, $\alpha = 0{,}1$):} Việc dùng trực tiếp số đếm từ giúp tăng $\text{Macro-}F_1$ lên $0{,}7423$ ($F_1$ lớp thiểu số $0{,}46$) và nâng Precision tiêu cực lên $0{,}87$, nhưng kéo Recall tiêu cực xuống $0{,}88$ nên $F_{2,\text{neg}}$ giảm còn $0{,}8794$.
 \end{itemize}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Đối chiếu cấu hình chốt Multinomial NB (Balanced Weight) với các biến thể phụ trợ trên tập Test}
 \label{tab:mnb_ablation}
@@ -67,7 +67,7 @@ BoW (\texttt{Count\allowbreak Vectorizer}) + Balanced & 0,8635 & 0,7423 & 0,8794
 
 Trên tìm kiếm \texttt{GroupKFold(3)} với $20.000$ mẫu đầu, Random Forest không đạt sàn Precision $0{,}85$ ($\overline{P}_{\text{neg}} = 0{,}7884$, $\overline{R}_{\text{neg}} = 0{,}8694$, $\overline{F}_{2,\text{neg}} = 0{,}8517 \pm 0{,}0077$). Khi khảo sát số lượng cây (Bảng~\ref{tab:rf_trees}), mốc $400$ cây đạt $\overline{F}_{2,\text{neg}} = 0{,}8527$, chỉ nhỉnh hơn $0{,}0002$ so với $200$ cây ($0{,}8525$) trong khi thời gian huấn luyện tăng gần gấp đôi từ $68{,}50\text{ s}$ lên $136{,}01\text{ s}$ mỗi fold; do đó mức $200$ cây được chọn để tối ưu chi phí. Trên tập Test, việc nâng trọng số lớp tiêu cực từ mốc mặc định $1{,}0$ (Accuracy $0{,}8388$, $\text{Macro-}F_1 = 0{,}6947$, Recall $0{,}8824$, Precision $0{,}8231$, $F_{2,\text{neg}} = 0{,}8698$) lên $1{,}6$ giúp cải thiện Recall tiêu cực lên $0{,}8931$ và $F_{2,\text{neg}}$ lên $0{,}8748$, đổi lại Precision giảm nhẹ còn $0{,}8086$ (Accuracy $0{,}8363$, $\text{Macro-}F_1 = 0{,}6943$).
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Ảnh hưởng của số lượng cây (\texttt{n\_\allowbreak estimators}) đến hiệu năng CV và thời gian huấn luyện Random Forest}
 \label{tab:rf_trees}
@@ -94,7 +94,7 @@ Cuối cùng, \textbf{K-Nearest Neighbors} cho kết quả thấp nhất trong s
 
 Bảng~\ref{tab:all_models_summary}, Hình~\ref{fig:model_comparison}, Hình~\ref{fig:pr_f2_tradeoff} và Hình~\ref{fig:confusion_matrices} tổng hợp toàn diện hiệu năng trên cùng tập kiểm tra của cả sáu mô hình.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Bảng tổng hợp hiệu năng sáu mô hình trên tập Test ($N = 16.717$, \texttt{random\_\allowbreak state=17})}
 \label{tab:all_models_summary}
@@ -118,21 +118,21 @@ K-Nearest Neighbors & 0,6985 & 0,6623 & 0,5581 & 0,69 & 0,74 & Không áp dụng
 
 Bảng xếp hạng phân tách rõ thành ba tầng hiệu năng: (1) \textbf{nhóm tuyến tính dẫn đầu} ($\text{F}_2 > 0{,}915$) gồm Logistic Regression và LinearSVC khai thác trực tiếp không gian n-gram thưa điều chuẩn $L_2$; (2) \textbf{nhóm tầm trung} ($0{,}87 < \text{F}_2 < 0{,}91$) gồm MNB Balanced Weight bám sát ở lớp tiêu cực nhưng đuối ở lớp thiểu số và Random Forest tận dụng tốt biến bảng nhưng thời gian huấn luyện cao; (3) \textbf{nhóm hiệu năng thấp} ($\text{F}_2 < 0{,}85$) gồm Decision Tree tràn cảnh báo giả và KNN chịu lời nguyền số chiều. Tổng hợp toàn bộ tiêu chí, tuy LinearSVC nhỉnh hơn $0{,}0007$ về Accuracy, \textbf{Logistic Regression} vượt $+0{,}0058$ ở chỉ số mục tiêu $F_{2,\text{neg}}$, vượt $+0{,}0261$ ở $\text{Macro-}F_1$ và là mô hình duy nhất vượt ngưỡng sàn Precision CV $\ge 0{,}85$, nên được chọn làm mô hình chủ lực của hệ thống.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.90\textwidth]{figures/fig08_model_comparison.png}
 \caption{So sánh hiệu năng sáu mô hình phân loại trên ba độ đo $F_2$ lớp tiêu cực, Accuracy và $\text{Macro-}F_1$.}
 \label{fig:model_comparison}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.84\textwidth]{figures/fig09_pr_f2_tradeoff.png}
 \caption{Vị trí sáu mô hình (và biến thể tham khảo của MNB) trên mặt phẳng Precision--Recall lớp tiêu cực kèm đường đồng mức $F_2$.}
 \label{fig:pr_f2_tradeoff}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig10_confusion_matrices.png}
 \caption{Ma trận nhầm lẫn của sáu mô hình trên tập kiểm tra ($N = 16.717$, hiển thị số lượng mẫu và tỷ lệ phần trăm theo hàng thực tế).}
@@ -141,16 +141,16 @@ Bảng xếp hạng phân tách rõ thành ba tầng hiệu năng: (1) \textbf{n
 
 \section{Giải thích độ quan trọng đặc trưng và từ khóa cảm xúc}
 
-Nhằm kiểm chứng cơ chế quyết định bên trong mô hình, nghiên cứu đọc trực tiếp trọng số hồi quy từ tệp triển khai Logistic Regression (\texttt{sentiment\_\allowbreak pipeline\_\allowbreak v3.joblib}) và độ quan trọng Gini từ Random Forest (\texttt{sentiment\_\allowbreak random\_\allowbreak forest\_\allowbreak v3.joblib}) trong thư mục \texttt{inference/} (Hình~\ref{fig:feature_importance} và Bảng~\ref{tab:stat_importance}). Dù các tệp đóng gói này được huấn luyện trên toàn bộ tập sạch phục vụ triển khai, chúng phản ánh trung thực tín hiệu đặc trưng của hai họ thuật toán.
+Nhằm kiểm chứng cơ chế quyết định bên trong mô hình, nghiên cứu đọc trực tiếp trọng số hồi quy của Logistic Regression và độ quan trọng Gini của Random Forest (Hình~\ref{fig:feature_importance} và Bảng~\ref{tab:stat_importance}). Dù hai mô hình đóng gói này được huấn luyện trên toàn bộ tập sạch phục vụ triển khai, chúng phản ánh trung thực tín hiệu đặc trưng của hai họ thuật toán.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.94\textwidth]{figures/fig12_feature_importance.png}
 \caption{Top 12 n-gram có trọng số cao nhất cho hai lớp Tích cực và Tiêu cực trong Logistic Regression (trái) và tỷ trọng Gini của bảy đặc trưng thống kê trong Random Forest (phải).}
 \label{fig:feature_importance}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Tỷ trọng đóng góp của bảy đặc trưng thống kê bề mặt trong Random Forest và Logistic Regression}
 \label{tab:stat_importance}
@@ -181,13 +181,13 @@ Kết quả giải thích khẳng định mô hình đã học đúng các quy c
 
 \section{Đóng gói hệ thống suy luận và ứng dụng giao diện Gradio}
 
-Toàn bộ pipeline suy luận được chuẩn hóa thành gói Python độc lập trong thư mục \texttt{report/\allowbreak inference/}: \texttt{config.py} lưu nhãn chuẩn, đường dẫn mô hình \texttt{.joblib}, gói từ điển \texttt{preprocess\_\allowbreak v2.joblib} và tham số sáu mô hình; \texttt{preprocessing.py} tái hiện quy trình tiền xử lý qua ba bộ biến đổi tương thích \texttt{scikit-learn} (\texttt{Text\allowbreak Preprocessor}, \texttt{Stat\allowbreak Features}, \texttt{Prepare\allowbreak Raw\allowbreak Text}); \texttt{pipelines.py} và \texttt{train\_\allowbreak and\_\allowbreak save.py} hỗ trợ xuất tệp mô hình theo cờ \texttt{--split train} hoặc \texttt{--split all}; còn \texttt{predictor.py} và \texttt{app.py} cung cấp lớp \texttt{Sentiment\allowbreak Predictor} kèm giao diện web tương tác trên nền Gradio \cite{abid2019gradio}.
+Toàn bộ pipeline suy luận được chuẩn hóa thành một gói phần mềm độc lập, gồm phần cấu hình (lưu nhãn chuẩn, đường dẫn mô hình và tham số sáu mô hình), các bộ biến đổi tiền xử lý tương thích \texttt{scikit-learn} (tái hiện quy trình tạo chuỗi sạch cùng bảy đặc trưng thống kê), phần huấn luyện và lưu mô hình theo hai chế độ (trên tập Train hoặc trên toàn bộ dữ liệu), cùng lớp dự đoán và giao diện web tương tác trên nền Gradio \cite{abid2019gradio}.
 
-Để ngăn lỗi khi bình luận đầu vào chỉ gồm emoji hoặc dấu câu (khiến văn bản sau tách từ thành chuỗi rỗng và vectơ TF bằng không hoàn toàn), hàm \texttt{is\_\allowbreak irrelevant\_\allowbreak input()} trong \texttt{predictor.py} đóng vai trò chốt chặn tiền kiểm (\textit{Guard}): mọi chuỗi không chứa bất kỳ ký tự chữ hoặc số nào (\texttt{not any(char.isalnum() for char in raw)}) sẽ ngắt sớm và trả ngay nhãn \texttt{không liên quan} với xác suất $1{,}0$ (\texttt{source="guard"}). Những chuỗi có ít nhất một chữ cái hoặc chữ số được đưa qua \texttt{Prepare\allowbreak Raw\allowbreak Text} để tạo chuỗi sạch cùng bảy đặc trưng rồi dự đoán bằng tệp \texttt{.joblib} đã nạp.
+Để ngăn lỗi khi bình luận đầu vào chỉ gồm emoji hoặc dấu câu (khiến văn bản sau tách từ thành chuỗi rỗng và vectơ TF bằng không hoàn toàn), một chốt chặn tiền kiểm (\textit{Guard}) sẽ ngắt sớm mọi chuỗi không chứa bất kỳ ký tự chữ hoặc số nào và trả ngay nhãn \texttt{không liên quan} với xác suất $1{,}0$. Những chuỗi có ít nhất một chữ cái hoặc chữ số được đưa qua bước tiền xử lý để tạo chuỗi sạch cùng bảy đặc trưng rồi dự đoán bằng mô hình đã nạp.
 
-Giao diện Gradio hiển thị minh bạch ba đầu ra: nhãn dự đoán kèm phân bố xác suất ba lớp (riêng LinearSVC hiển thị mức tin cậy quy ước $1{,}0$ do thiếu \texttt{predict\_\allowbreak proba}), văn bản sau tiền xử lý và giá trị bảy đặc trưng thống kê. Bảng~\ref{tab:qualitative_tests} minh họa kết quả kiểm thử định tính tám trường hợp đại diện qua tệp đóng gói Logistic Regression (\texttt{sentiment\_\allowbreak pipeline\_\allowbreak v3.joblib}).
+Giao diện Gradio hiển thị minh bạch ba đầu ra: nhãn dự đoán kèm phân bố xác suất ba lớp (riêng LinearSVC hiển thị mức tin cậy quy ước $1{,}0$ do thiếu \texttt{predict\_\allowbreak proba}), văn bản sau tiền xử lý và giá trị bảy đặc trưng thống kê. Bảng~\ref{tab:qualitative_tests} minh họa kết quả kiểm thử định tính tám trường hợp đại diện qua mô hình Logistic Regression đã đóng gói.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Kết quả kiểm thử định tính hệ thống suy luận với mô hình Logistic Regression}
 \label{tab:qualitative_tests}
