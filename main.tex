@@ -1,0 +1,1243 @@
+\documentclass[12pt]{extreport}
+
+% =====================================================================
+%  NGÔN NGỮ & TRANG
+% =====================================================================
+\usepackage[utf8]{vietnam}                 % gõ tiếng Việt (pdfLaTeX trên Overleaf)
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\usepackage[left=3.50cm, right=2.00cm, top=3.50cm, bottom=3.00cm]{geometry}
+\usepackage{fancybox}                      % khung viền trang bìa
+\usepackage{scrextend}
+\usepackage{longfbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+% =====================================================================
+%  TOÁN HỌC
+% =====================================================================
+\usepackage[intlimits]{amsmath}
+\usepackage{mathtools}                     % mở rộng amsmath
+\usepackage{amsxtra,amssymb,latexsym,amscd,amsthm}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{bm}                            % vectơ/ma trận in đậm: \bm{x}, \bm{W}
+
+% Toán tử hay dùng trong ML
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\sign}{sign}
+\newcommand{\R}{\mathbb{R}}                % tập số thực
+\newcommand{\E}{\mathbb{E}}                % kỳ vọng
+\newcommand{\vect}[1]{\bm{#1}}             % \vect{x}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+% Môi trường định nghĩa / ví dụ (đánh số theo chương)
+\theoremstyle{definition}
+\newtheorem{definition}{Định nghĩa}[chapter]
+\newtheorem{example}{Ví dụ}[chapter]
+\theoremstyle{remark}
+\newtheorem*{remark}{Nhận xét}
+
+% =====================================================================
+%  HÌNH ẢNH
+% =====================================================================
+\usepackage{graphicx}
+\graphicspath{{figures/}}                  % để hình trong thư mục figures/
+\usepackage{float}                         % cho phép [H] (đặt hình đúng chỗ)
+\usepackage{caption}
+\usepackage{subcaption}                    % hình con (thay cho subfigure cũ)
+\captionsetup{font=small, labelfont=bf, labelsep=period}
+
+\usepackage{tikz}                          % vẽ sơ đồ pipeline
+\usetikzlibrary{shapes.geometric, positioning, arrows.meta, fit, backgrounds, decorations.pathreplacing, decorations.markings}
+
+% =====================================================================
+%  BẢNG KẾT QUẢ
+% =====================================================================
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}                      % xuống dòng trong ô: \makecell{a\\b}
+\usepackage{booktabs}                      % \toprule \midrule \bottomrule
+\usepackage[table]{xcolor}                 % \rowcolor, \cellcolor
+\usepackage{siunitx}                       % căn số thập phân, mean ± std
+\sisetup{
+  output-decimal-marker = {.},
+  separate-uncertainty  = true,
+  table-format          = 1.3(1.3),
+  detect-weight         = true,            % cho phép in đậm số trong cột S
+  detect-family         = true
+}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\best}[1]{\textbf{#1}}         % in đậm kết quả tốt nhất (ô thường)
+% Trong cột S (siunitx) thì in đậm bằng: \bfseries 0.703 +- 0.018
+
+% =====================================================================
+%  THUẬT TOÁN & MÃ NGUỒN
+% =====================================================================
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\makeatletter
+\renewcommand{\ALG@name}{Thuật toán}
+\makeatother
+\renewcommand{\listalgorithmname}{Danh sách thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+
+\usepackage{listings}
+\definecolor{mGreen}{rgb}{0,0.6,0}
+\definecolor{mGray}{rgb}{0.5,0.5,0.5}
+\definecolor{mPurple}{rgb}{0.58,0,0.82}
+\definecolor{backgroundColour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{PyStyle}{
+  language=Python,
+  backgroundcolor=\color{backgroundColour},
+  commentstyle=\color{mGreen},
+  keywordstyle=\color{magenta},
+  numberstyle=\tiny\color{mGray},
+  stringstyle=\color{mPurple},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showstringspaces=false,
+  tabsize=4,
+  frame=single,
+  rulecolor=\color{mGray}
+}
+\lstset{style=PyStyle}
+\renewcommand{\lstlistingname}{Mã nguồn}
+\renewcommand{\lstlistlistingname}{Danh sách mã nguồn}
+
+% =====================================================================
+%  TÊN GỌI TIẾNG VIỆT
+% =====================================================================
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\appendixname}{Phụ lục}
+
+% =====================================================================
+%  ĐẦU/CHÂN TRANG
+% =====================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Nhập môn Học máy và Khai phá dữ liệu}
+\cfoot{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% =====================================================================
+%  LIÊN KẾT & TRÍCH DẪN (hyperref, cleveref luôn nạp CUỐI CÙNG)
+% =====================================================================
+\usepackage{xurl}                          % ngắt dòng URL dài
+\usepackage[unicode, hidelinks]{hyperref}
+\usepackage[nameinlink, noabbrev]{cleveref}
+\crefname{figure}{Hình}{Hình}             \Crefname{figure}{Hình}{Hình}
+\crefname{table}{Bảng}{Bảng}              \Crefname{table}{Bảng}{Bảng}
+\crefname{chapter}{Chương}{Chương}        \Crefname{chapter}{Chương}{Chương}
+\crefname{section}{Mục}{Mục}              \Crefname{section}{Mục}{Mục}
+\crefname{subsection}{Mục}{Mục}           \Crefname{subsection}{Mục}{Mục}
+\crefname{equation}{}{}                   \Crefname{equation}{}{}
+\crefname{algorithm}{Thuật toán}{Thuật toán} \Crefname{algorithm}{Thuật toán}{Thuật toán}
+\crefname{lstlisting}{Mã nguồn}{Mã nguồn} \Crefname{lstlisting}{Mã nguồn}{Mã nguồn}
+\crefname{appendix}{Phụ lục}{Phụ lục}     \Crefname{appendix}{Phụ lục}{Phụ lục}
+\creflabelformat{equation}{(#2#1#3)}
+
+% =====================================================================
+%  CÁCH DÙNG NHANH (xóa khi không cần)
+% =====================================================================
+% Tham chiếu:   \cref{fig:confusion}  -> "Hình 6.1"
+%               \cref{eq:f1}          -> "(5.1)"
+% Trích dẫn:    \cite{key}            (khai báo trong references.bib)
+%
+% Bảng kết quả (mean ± std qua các fold):
+%   \begin{table}[H]
+%     \centering
+%     \caption{So sánh các mô hình (GroupKFold, 5 fold)}
+%     \label{tab:models}
+%     \begin{tabular}{l S S}
+%       \toprule
+%       Mô hình & {Binary F1} & {Macro F1} \\
+%       \midrule
+%       Random Forest & 0.912 +- 0.010 & 0.601 +- 0.021 \\
+%       \rowcolor{gray!15}
+%       1D-CNN        & 0.954 +- 0.006 & \bfseries 0.703 +- 0.018 \\
+%       \bottomrule
+%     \end{tabular}
+%   \end{table}
+%
+% Hai hình cạnh nhau:
+%   \begin{figure}[H]
+%     \centering
+%     \begin{subfigure}{0.48\textwidth}
+%       \includegraphics[width=\linewidth]{label_dist.pdf}
+%       \caption{Phân bố nhãn}\label{fig:labels}
+%     \end{subfigure}\hfill
+%     \begin{subfigure}{0.48\textwidth}
+%       \includegraphics[width=\linewidth]{seq_len.pdf}
+%       \caption{Độ dài chuỗi}\label{fig:seqlen}
+%     \end{subfigure}
+%     \caption{Thống kê dữ liệu}\label{fig:eda}
+%   \end{figure}
+%
+% Mã nguồn:  \begin{lstlisting}[caption={...}, label={lst:cv}] ... \end{lstlisting}
+% Mẹo: xuất hình từ matplotlib dạng PDF: plt.savefig("figures/x.pdf", bbox_inches="tight")
+
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA
+% =====================================================================
+\thispagestyle{empty}
+\thisfancypage{
+	\setlength{\fboxsep}{0pt}
+	\fbox}{}
+
+\begin{center}
+	{\fontsize{13pt}{1}\selectfont\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\
+	{\fontsize{13pt}{1}\selectfont\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\
+	\textbf{--------------------  o0o  ---------------------}\\[1cm]
+	\includegraphics[scale=0.5]{BVP-logo bk-rgb.jpg}\\[1.2cm]
+	{\large\textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[0.3cm]
+	{\large\textbf{NHẬP MÔN HỌC MÁY VÀ KHAI PHÁ DỮ LIỆU (IT3190)}}\\[1cm]
+	{\Large\textbf{Tên đề tài}}\\[0.5cm]
+\end{center}
+
+\begin{flushleft}
+\hspace{1.5cm}\textbf{Giảng viên hướng dẫn:}\hspace{0.2cm}Thân Quang Khoát\\[0.3cm]
+\hspace{1.5cm}\textbf{Mã lớp:}\hspace{0.2cm}......\\[0.3cm]
+\hspace{1.5cm}\textbf{Nhóm sinh viên thực hiện:}\\[0.2cm]
+\end{flushleft}
+\begin{center}
+\begin{tabular}{l l}
+	\toprule
+	\textbf{Họ và tên} & \textbf{MSSV} \\
+	\midrule
+	Nguyễn Văn A & 2023xxxx \\
+	Trần Thị B   & 2023xxxx \\
+	Lê Văn C     & 2023xxxx \\
+	\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\textbf{\large Hà Nội -- 2026}
+\end{center}
+
+% =====================================================================
+%  PHẦN ĐẦU
+% =====================================================================
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+% \listofalgorithms      % bật nếu có thuật toán
+% \lstlistoflistings     % bật nếu có mã nguồn
+
+\newpage
+\pagenumbering{arabic}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+\chapter{Giới thiệu}\label{chap:intro}
+
+\section{Bối cảnh và câu hỏi nghiên cứu}\label{sec:context}
+
+BFRB (\textit{body-focused repetitive behaviors}) là các hành vi lặp lại trên cơ thể như nhổ tóc, véo hay gãi da. Nếu kéo dài, chúng có thể gây tổn thương thể chất và ảnh hưởng đến sinh hoạt hằng ngày. Do nhiều hành vi diễn ra vô thức, người mắc khó tự theo dõi nên thiết bị đeo được dùng để nhận diện tự động và nhắc nhở kịp thời. Tuy nhiên, để hạn chế cảnh báo nhầm, hệ thống cần phân biệt BFRB với những cử chỉ thường ngày gần giống như đeo/tháo kính hay uống nước.
+
+Trong bài toán này, mọi hành vi BFRB mục tiêu đều diễn ra ở vùng đầu, mặt và cổ. Thiết bị đeo phổ thông chủ yếu trang bị IMU (\textit{inertial measurement unit}) để đo chuyển động và hướng xoay cổ tay, nên khó biết chắc tay có áp sát vùng này hay phân biệt các vị trí gần nhau. Thiết bị đeo cổ tay Helios của Child Mind Institute gắn thêm 5 cảm biến nhiệt không tiếp xúc (\textit{thermopile}) và 5 cảm biến khoảng cách (\textit{time-of-flight}, ToF)~\cite{cmi-detect-behavior-with-sensor-data}. Hai loại cảm biến này phát hiện thân nhiệt từ da và đo khoảng cách tới bề mặt gần đó, giúp phân biệt BFRB với các cử chỉ thường ngày không tiếp xúc trực tiếp với da (như đeo/tháo kính hay cầm cốc) và tách các hành vi BFRB ở những vị trí gần nhau. Đổi lại, phần cứng đắt và phức tạp hơn.
+
+Dữ liệu thu từ Helios được công bố trong cuộc thi ``CMI - Detect Behavior with Sensor Data'' trên Kaggle năm 2025. Tập kiểm tra gồm cả tình huống chỉ có IMU lẫn khi đủ ba loại cảm biến nhằm đánh giá liệu các cảm biến bổ sung có đáng với chi phí hay không. Trên bộ dữ liệu này, nhóm xây dựng mô hình phân biệt BFRB với cử chỉ thường ngày và nhận diện loại hành vi BFRB cụ thể để trả lời hai câu hỏi chính:
+\begin{enumerate}
+    \item Nếu chỉ dùng cảm biến IMU như trên thiết bị đeo phổ thông, các mô hình học máy cổ điển và học sâu nhận diện BFRB đạt hiệu năng đến đâu và thường nhầm lẫn ở những nhóm cử chỉ nào?
+    \item Khi có đủ cả ba loại cảm biến (IMU, thermopile và ToF), kết quả cải thiện bao nhiêu và các cảm biến bổ sung giúp gỡ được những nhầm lẫn nào của IMU?
+\end{enumerate}
+
+\section{Phát biểu bài toán}\label{sec:problem}
+
+Mỗi mẫu là một chuỗi thu từ thiết bị Helios đeo ở cổ tay thuận, có độ dài $T$ bước thay đổi giữa các chuỗi. Chuỗi được biểu diễn là $X = (\mathbf{x}_1, \dots, \mathbf{x}_T)$ với $\mathbf{x}_t \in \mathbb{R}^{332}$ (Bảng~\ref{tab:sensors}), kèm 7 thông tin cá nhân gồm nhóm người lớn/trẻ em, tuổi, giới tính, tay thuận, chiều cao và hai số đo chiều dài tay. Tương ứng với hai câu hỏi ở Mục~\ref{sec:context}, nhóm xét bài toán trong hai kịch bản cảm biến đầu vào: chỉ dùng 7 kênh IMU và dùng đủ 332 kênh.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu trúc 332 kênh cảm biến đầu vào tại mỗi bước thời gian.}
+\label{tab:sensors}
+\begin{tabular}{|l|l|c|p{4.6cm}|}
+\hline
+\textbf{Nhóm cảm biến} & \textbf{Tên cột} & \textbf{Số kênh} & \textbf{Mô tả} \\
+\hline
+IMU (gia tốc) & \texttt{acc\_[x/y/z]} & 3 & Gia tốc 3 trục ($\mathrm{m/s^2}$) \\
+\hline
+IMU (hướng xoay) & \texttt{rot\_[w/x/y/z]} & 4 & Quaternion biểu diễn hướng xoay cổ tay \\
+\hline
+Nhiệt (thermopile) & \texttt{thm\_[1-5]} & 5 & Nhiệt độ không tiếp xúc ($^\circ\mathrm{C}$) \\
+\hline
+Khoảng cách (ToF) & \texttt{tof\_[1-5]\_v[0-63]} & 320 & 5 lưới $8 \times 8$ pixel, giá trị 0--254 chưa hiệu chuẩn ($-1$ khi không thấy vật) \\
+\hline
+\textbf{Tổng cộng} & & \textbf{332} & \\
+\hline
+\end{tabular}
+\end{table}
+
+Với mỗi chuỗi, mô hình dự đoán một trong 18 nhãn cử chỉ ở Bảng~\ref{tab:gestures}, gồm 8 cử chỉ mục tiêu mô phỏng BFRB và 10 cử chỉ thường ngày (không mục tiêu). Đây là bài toán phân loại chuỗi thời gian đa biến có nhiều cặp rất dễ nhầm. Chẳng hạn, \texttt{Neck - scratch} và \texttt{Neck - pinch skin} cùng vị trí cổ nhưng khác động tác (gãi so với véo). Trong khi đó, \texttt{Neck - scratch} và \texttt{Scratch knee/leg skin} cùng động tác gãi nhưng khác vị trí (một bên là mục tiêu, một bên không mục tiêu).
+
+\begin{table}[htbp]
+\centering
+\caption{Danh sách 18 lớp cử chỉ trong bài toán (8 cử chỉ mục tiêu và 10 cử chỉ thường ngày).}
+\label{tab:gestures}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Cử chỉ mục tiêu (8 lớp BFRB)} & \textbf{Cử chỉ không mục tiêu (10 cử chỉ thường ngày)} \\
+\hline
+Above ear - pull hair & Drink from bottle/cup \\
+Cheek - pinch skin & Feel around in tray and pull out an object \\
+Eyebrow - pull hair & Glasses on/off \\
+Eyelash - pull hair & Pinch knee/leg skin \\
+Forehead - pull hairline & Pull air toward your face \\
+Forehead - scratch & Scratch knee/leg skin \\
+Neck - pinch skin & Text on phone \\
+Neck - scratch & Wave hello \\
+ & Write name in air \\
+ & Write name on leg \\
+\hline
+\end{tabular}
+\end{table}
+
+Tập huấn luyện có thêm bốn cột phụ không có sẵn khi dự đoán: \texttt{phase}, \texttt{behavior}, \texttt{orientation} và \texttt{sequence\_type}. Cột \texttt{phase} chỉ có hai pha là \texttt{Transition} và \texttt{Gesture}. Theo quy trình thu thập, mỗi chuỗi diễn ra theo ba giai đoạn nối tiếp: đưa tay và dừng tay thuộc pha \texttt{Transition}, còn thực hiện cử chỉ thuộc pha \texttt{Gesture}. Ba cột còn lại mô tả chi tiết từng giai đoạn (\texttt{behavior}), bốn tư thế cơ thể khi ngồi hoặc nằm (\texttt{orientation}) và loại chuỗi mục tiêu hay không mục tiêu (\texttt{sequence\_type}). Bốn cột này không được dùng làm đầu vào khi suy luận mà chỉ phục vụ phân tích dữ liệu và hỗ trợ thiết kế mô hình.
+
+Mô hình được đánh giá bằng độ đo Score~\cite{cmi-detect-behavior-with-sensor-data}, là trung bình cộng của hai chỉ số F1. Trong đó, $F_1^{\mathrm{bin}}$ là F1 nhị phân của lớp mục tiêu (gộp 8 cử chỉ mục tiêu làm lớp dương và 10 cử chỉ còn lại làm lớp âm), phạt cả báo nhầm lẫn bỏ sót. Chỉ số $F_1^{\mathrm{macro}}$ là trung bình F1 trên 9 lớp gồm 8 cử chỉ mục tiêu riêng lẻ và 1 lớp \texttt{non\_target} gộp 10 cử chỉ không mục tiêu:
+\begin{equation}\label{eq:score}
+F_1^{\mathrm{macro}} = \frac{1}{9}\left(\sum_{c=1}^{8} F_1(c) + F_1(\texttt{non\_target})\right),
+\qquad
+\mathrm{Score} = \frac{F_1^{\mathrm{bin}} + F_1^{\mathrm{macro}}}{2}.
+\end{equation}
+Theo cách tính này, nhầm giữa hai cử chỉ không mục tiêu không bị trừ điểm; nhầm giữa hai cử chỉ mục tiêu không ảnh hưởng $F_1^{\mathrm{bin}}$ nhưng làm giảm $F_1^{\mathrm{macro}}$; còn nhầm giữa nhóm mục tiêu và không mục tiêu làm giảm cả hai chỉ số.
+
+\chapter{Dữ liệu và cách đánh giá}\label{chap:data}
+
+\section{Tổng quan bộ dữ liệu}\label{sec:data-overview}
+
+Dữ liệu có nhãn gồm hai tệp: tệp cảm biến (mỗi dòng là một bước thời gian với 332 kênh ở Bảng~\ref{tab:sensors}) và tệp thông tin cá nhân (mỗi người một dòng). Bảng~\ref{tab:data-overview} tóm tắt quy mô toàn bộ dữ liệu trước khi chia tập train và tập test.
+
+\begin{table}[htbp]
+\centering
+\caption{Quy mô của dữ liệu có nhãn.}
+\label{tab:data-overview}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} \\
+\hline
+Số người tham gia & 81 \\
+Số chuỗi & 8.151 \\
+Số bước thời gian & 574.945 \\
+Số chuỗi mỗi người (nhỏ nhất -- trung vị -- lớn nhất) & 51 -- 102 -- 102 \\
+Tỉ lệ chuỗi cử chỉ mục tiêu & 62,7\% \\
+\hline
+Số chuỗi theo tư thế: & \\
+\quad Seated Straight & 2.412 \\
+\quad Seated Lean Non Dom - FACE DOWN & 1.928 \\
+\quad Lie on Back & 1.908 \\
+\quad Lie on Side - Non Dominant & 1.903 \\
+\hline
+Trẻ em / người lớn & 39 / 42 \\
+Giới tính (mã 0 / 1) & 31 / 50 \\
+Tuổi (nhỏ nhất -- trung vị -- lớn nhất) & 10 -- 22 -- 53 \\
+Thuận tay trái / tay phải & 10 / 71 \\
+\hline
+\end{tabular}
+\end{table}
+
+Theo Hình~\ref{fig:data-overview}a, tám cử chỉ mục tiêu gần như cân bằng (637 - 640 chuỗi mỗi lớp), còn các cử chỉ không mục tiêu lệch nhiều, từ 161 đến 640 chuỗi. Khi tính điểm, mọi cử chỉ không mục tiêu được gộp thành một lớp \texttt{non\_target} (37,3\%) nên độ lệch này không tác động trực tiếp lên $F_1^{\mathrm{macro}}$, dù vẫn cần lưu ý khi huấn luyện đủ 18 lớp.
+
+Độ dài chuỗi thay đổi từ 29 đến 700 bước, với trung vị 59 bước và phân vị 95 là 127 bước (Hình~\ref{fig:data-overview}b). Để xử lý độ dài không đều, các mô hình dùng đặc trưng thủ công tóm tắt mỗi chuỗi thành một vectơ cố định, còn mô hình học sâu cắt và đệm chuỗi về cùng chiều dài khung. Dữ liệu không cung cấp tần số lấy mẫu, nên độ dài được đo bằng số bước.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{data_overview.png}
+\caption{(a) Số chuỗi của từng cử chỉ; (b) phân bố độ dài chuỗi, đường đứt là trung vị và phân vị 95.}
+\label{fig:data-overview}
+\end{figure}
+
+\section{Dữ liệu IMU}\label{sec:data-imu}
+
+Ở mỗi bước đo, IMU cung cấp 3 kênh gia tốc ($\mathrm{m/s^2}$) và 4 số của một quaternion (Bảng~\ref{tab:sensors}). Gia tốc đo được gồm hai phần: phần do tay chuyển động và phần do trọng lực. Còn quaternion là bộ 4 số mô tả thiết bị đang xoay nghiêng theo hướng nào so với mặt đất.
+
+Nhóm sắp các bước đúng thứ tự và xử lý riêng từng chuỗi. Mọi phép tính chỉ dùng hằng số cố định (như $9{,}81\,\mathrm{m/s^2}$) và tay thuận của chính người đó, không ước lượng thống kê trên nhiều chuỗi. Nhờ vậy, xử lý cả 8.151 chuỗi cùng lúc không làm thông tin giữa các chuỗi lọt sang nhau.
+
+\paragraph{Xử lý dữ liệu thiếu.}
+Trong 8.151 chuỗi có nhãn, 3 kênh gia tốc đủ ở mọi bước, còn 50 chuỗi thiếu toàn bộ quaternion từ đầu đến cuối. Nhóm gắn cờ \texttt{rot\_missing} (bằng 1 khi thiếu, 0 khi đủ) rồi gán tạm quaternion đơn vị $(1, 0, 0, 0)$, tức trạng thái ``không xoay'', để các bước tính phía sau không bị lỗi. Nếu dữ liệu mới bị thiếu một phần, nhóm điền bằng giá trị hợp lệ gần nhất trong chuỗi.
+
+\paragraph{Chuẩn hóa hướng và lật tay trái.}
+Các công thức xoay đều giả định quaternion có độ dài $\sqrt{w^2 + x^2 + y^2 + z^2} = 1$. Dữ liệu gốc đã rất gần 1, nhưng nhóm vẫn chuẩn hóa về độ dài 1 để tránh sai số làm tròn.
+
+Vì thiết bị đeo ở cổ tay thuận, động tác của 10 người thuận tay trái giống ảnh qua gương của người thuận tay phải. Phép soi gương đảo dấu trục đối xứng trái--phải (trục $x$ của thiết bị), nên \texttt{acc\_x} đổi dấu. Quaternion đổi tương ứng thành $(w, x, -y, -z)$ để hướng xoay cũng bị soi gương theo trục $x$.
+
+\paragraph{Trích xuất tín hiệu chuyển động.}
+Ngay cả khi tay đứng yên, gia tốc kế vẫn đo phần trọng lực trên ba trục gắn chặt vào thiết bị. Vì các trục này xoay theo cổ tay, mỗi khi cổ tay nghiêng là 3 kênh gia tốc đổi mạnh dù tay không di chuyển.
+
+Tại bước $t$, gọi $\mathbf{a}_t \in \mathbb{R}^3$ là vectơ gia tốc đo được và $\mathbf{e}_z = (0, 0, 1)^\top$ là vectơ đơn vị thẳng đứng hướng lên trên. Gọi $R(q_t)$ là ma trận xoay ứng với quaternion đơn vị $q_t$ (từ hệ trục thiết bị sang hệ trục mặt đất, nên $R(q_t)^\top$ xoay ngược về hệ thiết bị), nhóm tính ba nhóm tín hiệu sau:
+\begin{itemize}
+    \item \textbf{Phương thẳng đứng (\texttt{grav}, không đơn vị):} $\mathbf{g}_t = R(q_t)^\top \mathbf{e}_z$. Đây là phương thẳng đứng hướng lên trên nhìn từ thiết bị (trùng chiều phần trọng lực $+9{,}81\,\mathrm{m/s^2}$ mà gia tốc kế đo khi đứng yên), cho biết cổ tay đang nghiêng theo chiều nào.
+    \item \textbf{Gia tốc tuyến tính (\texttt{lin\_acc}, $\mathrm{m/s^2}$):} $\mathbf{a}^{\mathrm{lin}}_t = \mathbf{a}_t - 9{,}81\,\mathbf{g}_t$. Phép trừ này bỏ phần trọng lực luôn có mặt dù tay đứng yên, giữ lại phần gia tốc do tay thật sự di chuyển như đưa tay, gãi hay giật.
+    \item \textbf{Tốc độ xoay (\texttt{angvel} và \texttt{angvel\_mag}, rad/bước):} Phép xoay tương đối $\Delta R_t = R(q_{t-1})^\top R(q_t)$ giữa hai bước liên tiếp được viết thành vectơ $\boldsymbol{\omega}_t = \theta_t \hat{\mathbf{u}}_t$ (\texttt{angvel}, bước đầu bằng $\mathbf{0}$), gồm trục xoay đơn vị $\hat{\mathbf{u}}_t$ trong hệ thiết bị và góc xoay $\theta_t \ge 0$. Độ lớn $\|\boldsymbol{\omega}_t\|_2 = \theta_t$ (\texttt{angvel\_mag}) cho biết cổ tay xoay nhanh hay chậm (đơn vị rad/bước vì dữ liệu không nêu tần số lấy mẫu).
+\end{itemize}
+
+Hình~\ref{fig:imu-signals} minh họa các tín hiệu này trên một chuỗi gãi cổ ở tư thế ngồi thẳng. Hai hàng đầu (a) và (b) có hình dạng gần như giống hệt nhau, cho thấy gia tốc đo được chủ yếu phản ánh độ nghiêng cổ tay. Ở hai hàng dưới (c) và (d), đoạn dừng tay gần như bằng 0, lúc đưa tay có các đỉnh xoay lớn, còn pha \texttt{Gesture} hiện rõ các dao động lặp lại của động tác gãi.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imu_signals.png}
+\caption{Tín hiệu IMU của chuỗi \texttt{SEQ\_001127} (cử chỉ \texttt{Neck - scratch}, tư thế \texttt{Seated Straight}, thuận tay phải): đưa tay ở bước 0--17, dừng tay ở bước 18--29 (pha \texttt{Transition}) và thực hiện cử chỉ ở bước 30--59 (pha \texttt{Gesture}, nền vàng). (a) Gia tốc đo được; (b) phương thẳng đứng \texttt{grav}; (c) gia tốc tuyến tính \texttt{lin\_acc}; (d) độ lớn tốc độ xoay \texttt{angvel\_mag} đổi sang độ mỗi bước.}
+\label{fig:imu-signals}
+\end{figure}
+
+Ở 50 chuỗi thiếu hướng (\texttt{rot\_missing} = 1), nhóm đặt \texttt{grav}, \texttt{lin\_acc}, \texttt{angvel} và \texttt{angvel\_mag} bằng 0, còn cờ thiếu giúp mô hình biết đây không phải số đo thật. Vì ở các chuỗi này chỉ có gia tốc gốc là số đo thật, nhóm vẫn giữ 3 kênh \texttt{acc} (đã lật tay trái), bên cạnh 4 kênh \texttt{rot} đã chuẩn hóa và các tín hiệu mới ở Bảng~\ref{tab:imu-signals}. Mô hình nào dùng nhóm kênh nào sẽ trình bày ở chương sau.
+
+\begin{table}[htbp]
+\centering
+\caption{Các tín hiệu IMU theo từng bước sau xử lý.}
+\label{tab:imu-signals}
+\begin{tabular}{|l|c|c|p{5.5cm}|}
+\hline
+\textbf{Tín hiệu} & \textbf{Số kênh} & \textbf{Đơn vị} & \textbf{Ý nghĩa} \\
+\hline
+\texttt{acc} & 3 & $\mathrm{m/s^2}$ & Gia tốc đo được, gồm cả trọng lực; số đo thật duy nhất khi thiếu hướng \\
+\hline
+\texttt{rot} & 4 & Không đơn vị & Quaternion hướng thiết bị đã chuẩn hóa và lật tay trái \\
+\hline
+\texttt{rot\_missing} & 1 & 0 / 1 & Cờ báo bước bị thiếu dữ liệu hướng (quaternion) \\
+\hline
+\texttt{grav} & 3 & Không đơn vị & Phương thẳng đứng nhìn từ thiết bị (độ nghiêng cổ tay) \\
+\hline
+\texttt{lin\_acc} & 3 & $\mathrm{m/s^2}$ & Gia tốc chuyển động thật của tay sau khi trừ trọng lực \\
+\hline
+\texttt{angvel} & 3 & rad/bước & Trục và góc xoay cổ tay giữa hai bước liên tiếp \\
+\hline
+\texttt{angvel\_mag} & 1 & rad/bước & Độ lớn góc xoay của cổ tay ở mỗi bước \\
+\hline
+\end{tabular}
+\end{table}
+\section{Dữ liệu Thermopile và ToF}\label{sec:data-thm-tof}
+
+Ngoài IMU, thiết bị đeo còn gắn 5 cảm biến nhiệt thermopile ($^\circ\mathrm{C}$) và 5 cảm biến khoảng cách ToF hướng ra các phía quanh cổ tay. Mỗi cảm biến ToF đo khoảng cách qua một lưới $8 \times 8$ pixel, nên riêng nhóm này chiếm 320 trong 332 kênh đầu vào. Cũng như IMU, mọi bước xử lý đều thực hiện riêng trên từng chuỗi để thông tin giữa các chuỗi không lọt sang nhau.
+
+Trong 8.151 chuỗi, 7.643 chuỗi (93,8\%) có đủ cả 10 cảm biến nhiệt và ToF. Trong 508 chuỗi còn lại, 96 chuỗi (cùng của 1 người) mất toàn bộ 10 cảm biến và 412 chuỗi chỉ thiếu một vài cảm biến, nhiều nhất là vị trí số 5 (\texttt{thm\_5} mất trọn ở 482 chuỗi và \texttt{tof\_5} ở 434 chuỗi). Khi một cảm biến bị thiếu thì gần như luôn mất trọn từ đầu đến cuối chuỗi.
+
+\paragraph{Cảm biến nhiệt (thermopile).}
+Ở các kênh hoạt động bình thường, nhiệt độ đo được nằm trong khoảng $22$--$39{,}6\,^\circ\mathrm{C}$. Tuy vậy, có 153 chuỗi xuất hiện giá trị dưới $20\,^\circ\mathrm{C}$ rơi vào hai tình huống khác hẳn nhau: ở một người, \texttt{thm\_3} đứng yên ở $0\,^\circ\mathrm{C}$ suốt 102 chuỗi do cảm biến chết hẳn; ở người khác, \texttt{thm\_1} tụt xuống dưới $19\,^\circ\mathrm{C}$ trong 51 chuỗi nhưng vẫn tăng vài độ khi tay đưa lại gần người, tức chỉ bị lệch mốc đo.
+
+Nhóm gắn cờ \texttt{thm\_[1-5]\_broken} cho những bước rỗng hoặc thuộc kênh cố định trên cả chuỗi (không đổi giữa các bước). Các đoạn thiếu ngắn ở giữa chừng được điền theo bước hợp lệ gần nhất trong chuỗi; kênh hỏng cả chuỗi được bù biến thiên bằng trung bình các kênh nhiệt còn sống, còn kênh chỉ lệch mốc đo vẫn giữ nguyên.
+
+Ngay cả ở kênh nhiệt bình thường, nhiệt độ đầu chuỗi giữa các người tham gia cũng chênh lệch khá lớn (khoảng $24$--$33\,^\circ\mathrm{C}$) do khác thân nhiệt và nhiệt độ phòng. Tại mỗi bước, nhóm lấy nhiệt độ từng kênh trừ đi trung bình 5 bước đầu chuỗi của chính kênh đó để thu được độ tăng nhiệt \texttt{thm\_[1-5]\_delta}. Phép trừ này giúp giải quyết vấn đề chênh lệch nhiệt độ nền giữa các chuỗi.
+
+Hình~\ref{fig:thm-overview}a cho thấy ở pha \texttt{Gesture}, cả 8 cử chỉ mục tiêu đều làm nhiệt độ tăng rõ rệt, tách khỏi các cử chỉ vung tay trên không vốn quanh $0\,^\circ\mathrm{C}$. Ba cử chỉ chạm vào chân cũng làm tăng nhiệt, nhưng phân bố giữa 5 kênh lại khác (Hình~\ref{fig:thm-overview}b): cử chỉ mục tiêu ở đầu, mặt và cổ chủ yếu làm nóng \texttt{thm\_1..3} và ít làm nóng \texttt{thm\_5}, còn chạm chân làm \texttt{thm\_5} tăng cao hơn hẳn do cổ tay tì gần đùi. Từ 5 kênh độ tăng nhiệt, nhóm tính thêm các thống kê chung giữa 5 kênh ở mỗi bước, độ chênh giữa cụm \texttt{thm\_1..3} với \texttt{thm\_4..5} và mức thay đổi nhiệt độ giữa hai bước liên tiếp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{thm_overview.png}
+\caption{(a) Độ tăng nhiệt lớn nhất ở pha \texttt{Gesture} so với 5 bước đầu chuỗi của từng cử chỉ; (b) độ tăng nhiệt trung bình trên từng kênh thermopile của ba nhóm cử chỉ.}
+\label{fig:thm-overview}
+\end{figure}
+
+\paragraph{Cảm biến khoảng cách (ToF).}
+Mỗi cảm biến ToF ghi một lưới $8 \times 8$ pixel với giá trị đo từ 0 đến 249; giá trị $-1$ báo pixel không thấy vật cản trong tầm đo. Khi cảm biến bị rỗng (\texttt{NaN}), nhóm gắn cờ \texttt{tof\_[1-5]\_broken} và điền các đoạn thiếu cục bộ từ bước lân cận trong chuỗi.
+
+Trong ba phần tư số bước thời gian, lưới $8 \times 8$ vừa có pixel thấy vật vừa có pixel bằng $-1$. Nếu gộp luôn $-1$ vào tính trung bình thì khoảng cách sẽ bị lệch theo số pixel trống. Thay vì đưa thẳng 320 kênh pixel thô vào mô hình, ở mỗi bước nhóm tách riêng tỉ lệ pixel thấy vật \texttt{tof\_[1-5]\_active} và chỉ tính trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất trên các pixel khác $-1$. Khi cả 64 pixel đều bằng $-1$, khoảng cách được đặt về mức trần 255 (ngay trên mức đo tối đa) và độ lệch chuẩn bằng 0; các pixel $-1$ trên lưới gốc cũng đổi sang 255.
+
+Để giữ thêm hướng tiếp xúc trên lưới, nhóm chia lưới $8 \times 8$ thành bốn góc $4 \times 4$ và lấy hiệu tỉ lệ thấy vật phải trừ trái (\texttt{lr\_diff}), trên trừ dưới (\texttt{tb\_diff}), đồng thời tính thêm các chỉ số gộp và so sánh giữa 5 cảm biến (như độ chênh của \texttt{tof\_5} với các mắt còn lại).
+
+Hình~\ref{fig:tof-overview}a cho thấy ở pha \texttt{Gesture}, các cử chỉ trên không và cầm đồ ở xa nằm hẳn ở góc trên bên trái, 8 cử chỉ mục tiêu nằm ở vùng giữa bên phải, còn 3 cử chỉ chạm chân nằm sát hai cử chỉ vùng cổ ở góc dưới bên phải. Giống cảm biến nhiệt, mắt \texttt{tof\_5} ở rất gần khi chạm chân nhưng lại ở xa trong các cử chỉ mục tiêu, giúp tách hai nhóm này. Hình~\ref{fig:tof-overview}b cũng cho thấy mỗi cảm biến có hướng nhìn lệch khác nhau trên lưới $8 \times 8$ (\texttt{tof\_1}, \texttt{tof\_2}, \texttt{tof\_4} lệch phải, \texttt{tof\_3} lệch trái, \texttt{tof\_5} lệch lên trên), lý giải vì sao hai đặc trưng độ lệch hướng mang thêm thông tin vị trí.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{tof_overview.png}
+\caption{(a) Vị trí trung bình của 18 cử chỉ ở pha \texttt{Gesture} theo tỉ lệ pixel hoạt động và khoảng cách nhỏ nhất trên năm cảm biến ToF; (b) tỉ lệ pixel hoạt động ở bốn góc phần tư $4 \times 4$ của từng cảm biến ToF.}
+\label{fig:tof-overview}
+\end{figure}
+
+Khác với gia tốc kế thay đổi mạnh theo hướng trọng lực khi người tham gia chuyển giữa bốn tư thế ngồi và nằm, tín hiệu nhiệt và khoảng cách ở pha \texttt{Gesture} của các cử chỉ mục tiêu vẫn giữ quy luật khá ổn định trên cả bốn tư thế. Hai nhóm cảm biến này vì vậy bổ sung trực tiếp thông tin cho IMU. Bảng~\ref{tab:thm-tof-signals} tổng hợp 16 kênh thermopile và 47 kênh ToF theo từng bước sau xử lý (ngoài các kênh gốc đã làm sạch).
+
+\begin{table}[H]
+\centering
+\caption{Các tín hiệu thermopile và ToF theo từng bước sau xử lý.}
+\label{tab:thm-tof-signals}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{|l|c|c|p{5.7cm}|}
+\hline
+\textbf{Tín hiệu} & \textbf{Số kênh} & \textbf{Đơn vị} & \textbf{Ý nghĩa} \\
+\hline
+\texttt{thm\_[1-5]\_broken} & 5 & 0 / 1 & Cờ báo kênh nhiệt bị rỗng hoặc hỏng cố định ở $0\,^\circ\mathrm{C}$ \\
+\hline
+\texttt{thm\_[1-5]\_delta} & 5 & $^\circ\mathrm{C}$ & Độ tăng nhiệt của từng kênh so với trung bình 5 bước đầu chuỗi \\
+\hline
+\texttt{thm\_delta\_[mean/std/min/max]} & 4 & $^\circ\mathrm{C}$ & Thống kê độ tăng nhiệt giữa 5 kênh nhiệt tại cùng bước \\
+\hline
+\texttt{thm\_123\_vs\_45\_delta} & 1 & $^\circ\mathrm{C}$ & Hiệu độ tăng nhiệt trung bình giữa cụm kênh 1--3 và cụm kênh 4--5 \\
+\hline
+\texttt{thm\_delta\_diff} & 1 & $^\circ\mathrm{C}$/bước & Mức thay đổi của \texttt{thm\_delta\_mean} giữa hai bước liên tiếp \\
+\hline
+\texttt{tof\_[1-5]\_broken} & 5 & 0 / 1 & Cờ báo cảm biến ToF mất toàn bộ 64 pixel \\
+\hline
+\texttt{tof\_[1-5]\_active} & 5 & 0--1 & Tỉ lệ pixel thấy vật (khác $-1$) trên lưới $8 \times 8$ của từng cảm biến \\
+\hline
+\texttt{tof\_[1-5]\_[mean/std/min/max]} & 20 & 0--255 & Thống kê khoảng cách trên các pixel thấy vật của từng cảm biến (bằng 255, độ lệch chuẩn 0 khi không thấy vật) \\
+\hline
+\texttt{tof\_[1-5]\_[lr/tb]\_diff} & 10 & $-1$ đến $1$ & Hiệu tỉ lệ pixel thấy vật phải--trái và trên--dưới giữa bốn góc $4 \times 4$ \\
+\hline
+\texttt{tof\_active\_[mean/std]} & 2 & 0--1 & Trung bình và độ lệch chuẩn tỉ lệ hoạt động giữa 5 cảm biến ToF \\
+\hline
+\texttt{tof\_[mean/min]\_dist\_all} & 2 & 0--255 & Khoảng cách trung bình và khoảng cách gần nhất gộp trên 5 cảm biến \\
+\hline
+\makecell[l]{\texttt{tof\_5\_vs\_1234\_active}\\\texttt{tof\_5\_vs\_3\_mean}} & 2 & Không đơn vị & Độ chênh tỉ lệ hoạt động và khoảng cách giữa \texttt{tof\_5} với các mắt còn lại \\
+\hline
+\texttt{tof\_min\_dist\_diff} & 1 & Không đơn vị & Mức thay đổi của \texttt{tof\_min\_dist\_all} giữa hai bước liên tiếp \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Đánh giá mô hình}\label{sec:setup}
+
+Nhãn tập test trên Kaggle không được công bố, nên nhóm tự tách một tập test từ 81 người có nhãn. Mọi phép chia đều thực hiện theo người tham gia để mô hình luôn được đánh giá trên những người chưa gặp lúc huấn luyện. Nếu chia ngẫu nhiên theo chuỗi, cùng một người có thể nằm ở cả hai phía, khiến mô hình dựa vào đặc điểm riêng như cách đeo thiết bị và cho điểm cao hơn thực tế.
+
+Nhóm dùng \texttt{StratifiedGroupKFold} của scikit-learn (5 phần, xáo trộn với seed 42) để chia theo người và giữ tỉ lệ 18 cử chỉ ở các phần gần với tỉ lệ chung. Lần chia đầu lấy 16 người (1.528 chuỗi) làm tập test; 65 người còn lại (6.623 chuỗi) làm tập train và được chia tiếp thành 5 fold (mỗi fold 13 người làm tập valid và 52 người để huấn luyện). Theo Bảng~\ref{tab:folds}, phần nào cũng đủ 18 cử chỉ, còn tỉ lệ cử chỉ mục tiêu chỉ dao động từ 62,6\% đến 62,8\%.
+
+\begin{table}[htbp]
+\centering
+\caption{Số người tham gia, số chuỗi và tỉ lệ cử chỉ mục tiêu trong từng phần.}
+\label{tab:folds}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Phần} & \textbf{Số người} & \textbf{Số chuỗi} & \textbf{Tỉ lệ cử chỉ mục tiêu} \\
+\hline
+Fold 0 & 13 & 1.326 & 62,7\% \\
+Fold 1 & 13 & 1.320 & 62,6\% \\
+Fold 2 & 13 & 1.326 & 62,7\% \\
+Fold 3 & 13 & 1.326 & 62,7\% \\
+Fold 4 & 13 & 1.325 & 62,7\% \\
+\hline
+Tập train (5 fold) & 65 & 6.623 & 62,7\% \\
+Tập test & 16 & 1.528 & 62,8\% \\
+\hline
+\textbf{Tổng} & \textbf{81} & \textbf{8.151} & \textbf{62,7\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+Điểm CV là trung bình Score trên 5 fold valid (các mô hình cổ điển chạy 1 seed 42). Vì mạng học sâu nhạy với khởi tạo ngẫu nhiên, nhóm chạy 5-fold CV với 3 seed (42, 0 và 1) rồi lấy trung bình điểm CV của 3 seed. Mọi quyết định chọn đặc trưng, kiến trúc và siêu tham số đều chỉ dựa trên điểm CV.
+
+Nhóm ghép xác suất dự đoán out-of-fold (OOF) của 5 fold thành dự đoán cho cả 6.623 chuỗi của tập train. Với mô hình học sâu, xác suất OOF còn được lấy trung bình qua cả 3 seed trước khi chọn nhãn. Dự đoán OOF được dùng để tính điểm OOF và phân tích lỗi theo từng cử chỉ, từng tư thế.
+
+Do thử nhiều cấu hình trên cùng 5-fold CV có thể làm điểm CV lạc quan hơn thực tế, tập test chỉ được dùng một lần duy nhất ở bước cuối sau khi đã chốt mọi mô hình. 
+
+
+\chapter{Cơ sở lý thuyết}\label{chap:theory}
+
+\section{Các mô hình học máy cổ điển}\label{sec:theory-classical}
+
+Để dùng các mô hình học máy cổ điển, mỗi chuỗi cảm biến được tóm tắt thành một vectơ đặc trưng mức chuỗi $\mathbf{x} \in \mathbb{R}^d$. Nhóm sử dụng ba mô hình phân loại đa lớp ($K$ lớp) có độ phức tạp tăng dần: Logistic Regression, Random Forest và HistGradientBoosting.
+
+\subsection{Logistic Regression}
+
+Logistic Regression đa lớp tính một điểm tuyến tính $\mathbf{w}_k^\top \mathbf{x} + b_k$ cho mỗi lớp $k \in \{1, \dots, K\}$, trong đó $\mathbf{w}_k \in \mathbb{R}^d$ là vectơ trọng số và $b_k \in \mathbb{R}$ là hệ số tự do. Các điểm này sau đó đi qua hàm Softmax để đổi thành xác suất dự đoán:
+\begin{equation}\label{eq:softmax}
+P(y = k \mid \mathbf{x}) = \frac{\exp(\mathbf{w}_k^\top \mathbf{x} + b_k)}{\sum_{j=1}^{K} \exp(\mathbf{w}_j^\top \mathbf{x} + b_j)}.
+\end{equation}
+
+Khi huấn luyện, mô hình tối thiểu hóa hàm mất mát cross-entropy để phạt nặng khi xác suất dự đoán cho lớp đúng thấp. Thành phần phạt L2 lên các trọng số ($\sum_{k=1}^{K} \|\mathbf{w}_k\|_2^2$) thường được cộng thêm nhằm tránh trọng số phình quá lớn khi nhiều đặc trưng tương quan.
+
+Vì phép phạt L2 phụ thuộc vào độ lớn của từng cột, đầu vào cần được chuẩn hóa thang đo trước khi huấn luyện. Ranh giới quyết định của mô hình là tuyến tính, gọn và dễ giải thích, nên thường được dùng làm mốc so sánh cơ sở.
+
+\subsection{Random Forest}
+
+Một cây quyết định đơn lẻ chia không gian đặc trưng theo các ngưỡng trên từng cột. Nhờ vậy, mô hình học được quan hệ phi tuyến và không cần chuẩn hóa thang đo, nhưng cây mọc sâu rất dễ overfitting vì bám sát nhiễu của tập train.
+
+Random Forest khắc phục bằng cách huấn luyện $M$ cây quyết định độc lập theo cơ chế bagging. Mỗi cây học trên một tập mẫu lấy có hoàn lại (\textit{bootstrap}), còn tại mỗi nút chia chỉ xét một tập con đặc trưng chọn ngẫu nhiên. Hai nguồn ngẫu nhiên này làm các cây ít giống nhau hơn, và đầu ra là trung bình phân bố xác suất của cả $M$ cây:
+\begin{equation}\label{eq:rf}
+\hat{\mathbf{p}}(\mathbf{x}) = \frac{1}{M} \sum_{m=1}^{M} \hat{\mathbf{p}}_m(\mathbf{x}),
+\end{equation}
+trong đó $\hat{\mathbf{p}}_m(\mathbf{x}) \in [0, 1]^K$ (tổng các thành phần bằng 1) là vectơ xác suất dự đoán của cây thứ $m$.
+
+Lấy trung bình nhiều cây ít tương quan giúp giảm phương sai (\textit{variance}) và cho dự đoán ổn định hơn nhiều so với một cây quyết định đơn lẻ.
+
+\subsection{HistGradientBoosting}
+
+Khác với Random Forest xây các cây độc lập song song, \texttt{HistGradientBoosting} xây tuần tự các vòng cây để điều chỉnh điểm dự đoán (logit) của mỗi lớp. Mô hình khởi tạo $K$ điểm $F_k^{(0)}(\mathbf{x})$ từ tần suất các lớp trong tập train. Gọi $F_k(\mathbf{x})$ là điểm hiện tại của lớp $k$, hàm Softmax chuyển các điểm này thành xác suất $p_k(\mathbf{x})$; với nhãn thật $y$, hàm mất mát cross-entropy của một chuỗi là:
+\begin{equation}\label{eq:gbdt-loss}
+p_k(\mathbf{x}) = \frac{\exp(F_k(\mathbf{x}))}{\sum_{j=1}^{K} \exp(F_j(\mathbf{x}))}, \qquad
+L(\mathbf{x}, y) = -\log p_y(\mathbf{x}).
+\end{equation}
+
+Khi mô hình gán xác suất thấp cho lớp thật, hàm mất mát tăng lên. Đạo hàm bậc nhất theo điểm lớp $k$ là $g_k = p_k - y_k$, với $y_k = 1$ nếu $k = y$ và bằng 0 trong các trường hợp còn lại. Ví dụ, nếu nhãn thật là véo cổ nhưng xác suất hiện tại chỉ là $0{,}2$, đạo hàm của lớp véo cổ bằng $-0{,}8$; giá trị âm cho biết cần tăng điểm của lớp này trên mẫu đang xét.
+
+Mỗi vòng học $K$ cây hồi quy, mỗi cây điều chỉnh điểm của một lớp. Để tìm phép chia nhanh trên bảng nhiều đặc trưng, mô hình gom giá trị mỗi cột vào một số khoảng rời rạc (\textit{histogram bin}), có thể chỉ xét một tập con cột tại mỗi nút và chọn ngưỡng cho mức giảm mất mát xấp xỉ lớn nhất. Tại vòng thứ $m$, với một lá $A$ của cây cho lớp $k$, gọi $G_A$ là tổng các đạo hàm bậc nhất $g_k$ và $H_A$ là tổng các đạo hàm bậc hai $p_k(1 - p_k)$ (tính từ điểm của vòng $m - 1$) trên các mẫu rơi vào lá $A$. Điểm lớp $k$ được cập nhật theo:
+\begin{equation}\label{eq:gbdt-update}
+F_k^{(m)}(\mathbf{x}) = F_k^{(m-1)}(\mathbf{x}) + \eta\, w_A, \qquad
+w_A = -\frac{G_A}{H_A + \lambda}, \qquad \mathbf{x} \in A.
+\end{equation}
+
+Như vậy, các mẫu rơi vào cùng một lá nhận cùng mức điều chỉnh. Hệ số phạt L2 ($\lambda \ge 0$) hạn chế độ lớn của $w_A$, còn learning rate ($\eta > 0$) quy định phần điều chỉnh được cộng ở mỗi vòng. Vòng tiếp theo tính lại đạo hàm từ các điểm vừa cập nhật. Sau $M$ vòng, mô hình gồm $M \times K$ cây, trong đó độ phức tạp cây được kiểm soát bằng số lá tối đa và số mẫu tối thiểu ở mỗi lá để hạn chế overfitting.
+
+Khi dự đoán một chuỗi mới, mô hình cộng các mức điều chỉnh đã học (đã nhân $\eta$) vào điểm khởi tạo rồi đưa qua hàm Softmax. Bước này chỉ cần vectơ đặc trưng $\mathbf{x}$, vì ngưỡng chia và giá trị $w_A$ tại các lá đã được xác định trong quá trình huấn luyện.
+
+\section{Các kiến trúc học sâu cho chuỗi thời gian}\label{sec:theory-dl}
+
+Mạng học sâu nhận trực tiếp chuỗi cảm biến $X \in \mathbb{R}^{C \times T}$ gồm $C$ kênh qua $T$ bước thời gian (mỗi bước $t$ là $\mathbf{x}_t \in \mathbb{R}^C$), sau khi cắt hoặc thêm padding về cùng độ dài khung $T$. Nhóm dùng hai kiến trúc nền tảng là mạng tích chập một chiều (1D-CNN) và mạng bộ nhớ dài-ngắn hạn (LSTM).
+
+\subsection{Mạng tích chập một chiều (1D-CNN)}
+
+Như minh họa ở Hình~\ref{fig:theory-conv1d}a, một lớp \texttt{Conv1d} trượt các bộ lọc độ dài $k$ (kernel) dọc trục thời gian trên cả $C_{\mathrm{in}}$ kênh. Với stride bằng 1 và đầu vào $\tilde{x}$ đã thêm padding số 0 ở biên, kênh đầu ra $c \in \{1, \dots, C_{\mathrm{out}}\}$ tại bước $t \in \{1, \dots, T\}$ là:
+\begin{equation}\label{eq:conv1d}
+h_{c, t} = \mathrm{ReLU}\!\left(b_c + \sum_{j=1}^{C_{\mathrm{in}}} \sum_{u=0}^{k-1} W_{c, j, u}\, \tilde{x}_{j, t+u}\right),
+\end{equation}
+trong đó $W \in \mathbb{R}^{C_{\mathrm{out}} \times C_{\mathrm{in}} \times k}$ là trọng số bộ lọc, $b_c \in \mathbb{R}$ là hệ số tự do và $\mathrm{ReLU}(z) = \max(0, z)$.
+
+Mỗi bộ lọc học một mẫu cục bộ trong cửa sổ $k$ bước, như nhịp gãi hay cú xoay cổ tay. Vì cùng một bộ lọc trượt trên toàn chuỗi, mô hình vẫn nhận ra mẫu đó dù lệch sớm hay muộn vài bước. Khi xếp nhiều lớp \texttt{Conv1d}, vùng nhìn (\textit{receptive field}) mở rộng dần để học các mẫu phức tạp hơn.
+
+Theo Hình~\ref{fig:theory-conv1d}b, đầu ra tích chập đi qua tầng pooling để thu về một vectơ cố định trước lớp Linear và Softmax cho $K$ lớp. Khi chuỗi có nhiều bước padding, bước pooling cần dùng mask để chỉ tính trên các bước thực. Các phép gộp toàn cục như \textit{global average pooling} (\texttt{GAP}) hay \textit{global max pooling} gom cả chuỗi về một điểm, nên dễ trộn thông tin nếu phần đầu và phần cuối chuỗi có vai trò khác nhau; còn việc lặp nhiều tầng \texttt{MaxPool} cục bộ lại dễ làm mất chi tiết ngắn theo thời gian.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, font=\small},
+    conv/.style={box, fill=blue!10},
+    dim/.style={font=\scriptsize, text=black!75}
+]
+  % (a) Phép trượt bộ lọc Conv1d
+  \node[anchor=west, font=\small\bfseries] at (0, 3.85) {(a) Phép trượt bộ lọc \texttt{Conv1d} (minh họa $k = 3$)};
+
+  \foreach \r in {0,1,2} {
+    \foreach \c in {0,...,5} {
+      \draw[fill=gray!8] (1.0 + \c*0.56, \r*0.48 + 0.90) rectangle ++(0.56, 0.48);
+    }
+  }
+  \draw[fill=orange!28, draw=orange!80!black, line width=1pt]
+    (1.0 + 0.56, 0.90) rectangle (1.0 + 4*0.56, 0.90 + 3*0.48);
+  \foreach \r in {0,1,2} {
+    \foreach \c in {1,2,3} {
+      \draw[orange!70!black] (1.0 + \c*0.56, \r*0.48 + 0.90) rectangle ++(0.56, 0.48);
+    }
+  }
+  \node[rotate=90, font=\scriptsize] at (0.68, 1.62) {$C_{\mathrm{in}}$ kênh};
+  \node[font=\scriptsize] at (2.68, 0.60) {Đầu vào $\tilde{x}$ ($C_{\mathrm{in}} \times T$)};
+  \draw[decorate, decoration={brace, amplitude=3pt}] (1.56, 2.44) -- (3.24, 2.44)
+    node[midway, above=3pt, font=\scriptsize, text=orange!75!black] {kernel $k = 3$};
+
+  \draw[arr, dashed, orange!80!black] (2.40, 3.05) -- (3.75, 3.05)
+    node[midway, above=1pt, font=\scriptsize] {trượt theo thời gian};
+
+  \draw[arr, blue!70!black] (4.50, 1.62) -- (6.60, 1.62)
+    node[midway, above=3pt, font=\scriptsize, align=center] {nhân $W$, $+b_c$\\qua ReLU};
+
+  \foreach \r in {0,1,2,3} {
+    \foreach \c in {0,...,5} {
+      \draw[fill=gray!8] (6.75 + \c*0.50, \r*0.40 + 0.82) rectangle ++(0.50, 0.40);
+    }
+  }
+  \draw[fill=blue!28, draw=blue!75!black, line width=1pt]
+    (6.75 + 2*0.50, 2*0.40 + 0.82) rectangle ++(0.50, 0.40);
+  \node[font=\scriptsize, text=blue!75!black] (hct) at (8.00, 2.88) {$h_{c,t}$};
+  \draw[->, thin, blue!75!black] (hct.south) -- (6.75 + 2.5*0.50, 3*0.40 + 0.82);
+  \node[font=\scriptsize] at (8.25, 0.55) {Đầu ra ($C_{\mathrm{out}} \times T$)};
+
+  % (b) Luồng phân loại chuỗi của 1D-CNN
+  \node[anchor=west, font=\small\bfseries] at (0, -0.35) {(b) Luồng phân loại chuỗi của 1D-CNN};
+
+  \node[box] (in) at (1.35, -1.45) {Đầu vào $X$\\(đã padding)};
+  \node[conv, right=8mm of in] (c1) {Các lớp \texttt{Conv1d}\\+ ReLU};
+  \node[box, fill=green!10, right=8mm of c1] (pool) {Pooling theo\\thời gian (có mask)};
+  \node[box, fill=yellow!15, right=8mm of pool] (fc) {Linear\\+ Softmax};
+
+  \node[dim, below=1.5mm of in]   {$C \times T$};
+  \node[dim, below=1.5mm of c1]   {$C_{\mathrm{out}} \times T$};
+  \node[dim, below=1.5mm of pool] {vectơ cố định};
+  \node[dim, below=1.5mm of fc]   {$K$ lớp};
+
+  \draw[arr] (in) -- (c1);
+  \draw[arr] (c1) -- (pool);
+  \draw[arr] (pool) -- (fc);
+\end{tikzpicture}}
+\caption{Minh họa phép tích chập một chiều và luồng xử lý của mạng 1D-CNN.}
+\label{fig:theory-conv1d}
+\end{figure}
+
+\subsection{Mạng bộ nhớ dài-ngắn hạn (LSTM)}
+
+Khác với 1D-CNN chỉ xét cửa sổ cục bộ, mạng hồi quy (RNN) duyệt chuỗi tuần tự và truyền trạng thái ẩn $\mathbf{h}_t$ sang bước sau. Tuy nhiên, RNN cơ bản khó giữ thông tin qua nhiều bước vì gradient dễ suy giảm khi lan truyền ngược theo thời gian.
+
+LSTM (\textit{Long Short-Term Memory}) khắc phục bằng cách thêm trạng thái ô nhớ $\mathbf{c}_t \in \mathbb{R}^H$ chạy song song với trạng thái ẩn $\mathbf{h}_t \in \mathbb{R}^H$ (khởi tạo $\mathbf{h}_0 = \mathbf{0}$, $\mathbf{c}_0 = \mathbf{0}$). Tại bước $t$, từ đầu vào $\mathbf{x}_t \in \mathbb{R}^{d_{\mathrm{in}}}$ và $\mathbf{h}_{t-1}$, ba cổng quên $\mathbf{f}_t$, vào $\mathbf{i}_t$ và ra $\mathbf{o}_t$ điều tiết lượng thông tin giữ lại, nạp mới và xuất ra (Hình~\ref{fig:theory-lstm}):
+\begin{equation}\label{eq:lstm}
+\begin{aligned}
+\mathbf{f}_t &= \sigma(W_f \mathbf{x}_t + U_f \mathbf{h}_{t-1} + \mathbf{b}_f), &
+\mathbf{i}_t &= \sigma(W_i \mathbf{x}_t + U_i \mathbf{h}_{t-1} + \mathbf{b}_i), \\
+\tilde{\mathbf{c}}_t &= \tanh(W_c \mathbf{x}_t + U_c \mathbf{h}_{t-1} + \mathbf{b}_c), &
+\mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t, \\
+\mathbf{o}_t &= \sigma(W_o \mathbf{x}_t + U_o \mathbf{h}_{t-1} + \mathbf{b}_o), &
+\mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t),
+\end{aligned}
+\end{equation}
+trong đó $W_\bullet \in \mathbb{R}^{H \times d_{\mathrm{in}}}$, $U_\bullet \in \mathbb{R}^{H \times H}$ và $\mathbf{b}_\bullet \in \mathbb{R}^H$ là các tham số học được, $\tilde{\mathbf{c}}_t$ là trạng thái ứng viên, $\sigma(\cdot)$ là hàm sigmoid đưa giá trị về $(0, 1)$, $\tanh(\cdot)$ đưa về $(-1, 1)$ và $\odot$ là phép nhân từng phần tử.
+
+Nhờ phép cộng trực tiếp ở $\mathbf{c}_t$, thông tin ở bước xa ít bị suy hao hơn so với RNN thuần. Để tận dụng ngữ cảnh hai phía, LSTM thường chạy hai chiều (BiLSTM) rồi nối trạng thái hai chiều tại mỗi bước trước khi gộp để phân loại. Với chuỗi cảm biến, LSTM cũng có thể đặt sau các lớp \texttt{Conv1d} để tích chập học mẫu cục bộ trước, còn LSTM tổng hợp diễn biến theo thời gian.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    gate/.style={draw, rounded corners=2pt, fill=yellow!22, minimum width=9mm, minimum height=6.5mm, font=\small},
+    op/.style={draw, circle, fill=red!12, inner sep=1pt, minimum size=6.2mm, font=\small},
+    act/.style={draw, rounded corners=5pt, fill=green!14, minimum width=10mm, minimum height=5.5mm, font=\scriptsize}
+]
+  \draw[rounded corners=8pt, fill=blue!4, draw=blue!55!black, thick]
+    (0, 0) rectangle (11.2, 5.0);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=blue!60!black] at (0.28, 4.82) {Ô nhớ LSTM (bước $t$)};
+
+  % Đường ô nhớ c_{t-1} -> c_t
+  \node[op] (mul_f) at (2.1, 3.85) {$\odot$};
+  \node[op] (add_c) at (5.6, 3.85) {$+$};
+
+  \draw[arr] (-1.0, 3.85) node[left] {$\mathbf{c}_{t-1}$} -- (mul_f);
+  \draw[arr] (mul_f) -- (add_c);
+  \draw[arr] (add_c) -- (12.2, 3.85) node[right] {$\mathbf{c}_t$};
+
+  % Đầu vào h_{t-1} và x_t
+  \coordinate (h_in) at (-1.0, 0.80);
+  \coordinate (x_in) at (0.85, -0.75);
+  \coordinate (bus_start) at (0.85, 0.80);
+  \draw[thick] (h_in) node[left] {$\mathbf{h}_{t-1}$} -- (7.5, 0.80);
+  \draw[thick] (x_in) node[below] {$\mathbf{x}_t$} -- (bus_start);
+  \fill (bus_start) circle (1.5pt);
+
+  % Bốn khối tính cổng và ứng viên
+  \node[gate] (gf) at (2.1, 1.85) {$\sigma$};
+  \node[gate] (gi) at (4.2, 1.85) {$\sigma$};
+  \node[gate] (gc) at (5.6, 1.85) {$\tanh$};
+  \node[gate] (go) at (7.5, 1.85) {$\sigma$};
+
+  \foreach \x/\g in {2.1/gf, 4.2/gi, 5.6/gc, 7.5/go} {
+    \fill (\x, 0.80) circle (1.3pt);
+    \draw[arr] (\x, 0.80) -- (\g.south);
+  }
+
+  % Cổng quên và cổng vào
+  \draw[arr] (gf.north) -- (mul_f.south)
+    node[midway, left=2pt, font=\scriptsize] {$\mathbf{f}_t$ (quên)};
+
+  \node[op] (mul_i) at (5.6, 2.90) {$\odot$};
+  \draw[arr] (gc.north) -- (mul_i.south)
+    node[midway, right=2pt, font=\scriptsize] {$\tilde{\mathbf{c}}_t$};
+  \draw[arr] (gi.north) |- (mul_i.west)
+    node[pos=0.28, left=2pt, font=\scriptsize] {$\mathbf{i}_t$ (vào)};
+  \draw[arr] (mul_i.north) -- (add_c.south);
+
+  % Cổng ra và trạng thái ẩn h_t
+  \node[act] (tanh_c) at (9.6, 2.95) {$\tanh$};
+  \node[op]  (mul_o)  at (9.6, 1.85) {$\odot$};
+
+  \fill (9.6, 3.85) circle (1.5pt);
+  \draw[arr] (9.6, 3.85) -- (tanh_c.north);
+  \draw[arr] (tanh_c.south) -- (mul_o.north);
+  \draw[arr] (go.east) -- (mul_o.west)
+    node[midway, above=2pt, font=\scriptsize] {$\mathbf{o}_t$ (ra)};
+
+  \draw[arr] (mul_o.east) -- (12.2, 1.85) node[right] {$\mathbf{h}_t$};
+  \fill (10.6, 1.85) circle (1.5pt);
+  \draw[arr] (10.6, 1.85) -- (10.6, 5.60) node[above] {$\mathbf{h}_t$};
+\end{tikzpicture}}
+\caption{Cấu trúc một ô nhớ LSTM tại bước thời gian $t$.}
+\label{fig:theory-lstm}
+\end{figure}
+
+\section{Kỹ thuật regularization cho mạng học sâu}\label{sec:theory-reg}
+
+Mạng học sâu có nhiều tham số nên dễ học thuộc đặc điểm riêng của tập train (overfitting). Ngoài việc dừng sớm theo điểm tập valid, nhóm dùng dropout (đặc biệt là \texttt{Dropout1d} sau các lớp tích chập) và \textit{label smoothing} trong hàm mất mát.
+
+\subsection{Dropout và Dropout1d}
+
+Trong lúc huấn luyện, dropout thông thường tắt ngẫu nhiên từng phần tử kích hoạt về 0 với xác suất $p \in (0, 1)$ và nhân phần giữ lại với $\frac{1}{1 - p}$ để giữ nguyên kỳ vọng. Khi dự đoán, cơ chế này được tắt đi. Cách làm này ngăn mạng phụ thuộc vào một vài nút đơn lẻ; lớp dropout thông thường hay được đặt ngay trước lớp tuyến tính cuối.
+
+Với đầu ra của lớp tích chập trên ảnh 2D, Tompson và cộng sự~\cite{tompson2015efficient} chỉ ra rằng các điểm ảnh liền kề tương quan mạnh nên tắt từng phần tử lẻ dễ bị điểm kế bên bù lại. Các tác giả đề xuất tắt cả bản đồ đặc trưng (\textit{SpatialDropout}). Trên chuỗi cảm biến 1D, các bước thời gian liên tiếp cũng tương quan mạnh như vậy, nên \texttt{Dropout1d} tắt toàn bộ từng kênh trên suốt chiều dài $T$:
+\begin{equation}\label{eq:dropout1d}
+\tilde{h}_{c, t} = \frac{m_c}{1 - p}\, h_{c, t}, \qquad m_c \sim \mathrm{Bernoulli}(1 - p),
+\end{equation}
+trong đó biến nhị phân $m_c \in \{0, 1\}$ dùng chung cho mọi bước $t \in \{1, \dots, T\}$ của kênh $c$, được rút mẫu độc lập cho từng chuỗi và từng kênh ở mỗi lượt huấn luyện.
+
+Nhờ tắt cả kênh, lớp phía sau không thể dựa vào các bước thời gian kế bên để bù phần thông tin bị mất, buộc mạng phân tán biểu diễn ra nhiều kênh hơn.
+
+\subsection{Label Smoothing}
+
+Với nhãn cứng (\textit{one-hot}) và $\hat{p}_k$ là xác suất mô hình dự đoán cho lớp $k$ (sau Softmax), hàm mất mát cross-entropy $L = -\log \hat{p}_y$ chỉ đạt cực tiểu khi $\hat{p}_y \to 1$. Trong lúc huấn luyện, mạng tiếp tục đẩy logit của lớp đúng lên rất lớn kể cả với các mẫu đã đoán đúng, khiến mô hình quá tự tin và dễ làm loss trên tập valid tăng trở lại.
+
+\textit{Label smoothing}~\cite{szegedy2016rethinking} thay nhãn cứng bằng phân bố nhãn mềm $q_k$ với hệ số $\varepsilon \in (0, 1)$, giữ phần lớn xác suất ở lớp đúng $y$ và chia đều phần $\varepsilon$ cho cả $K$ lớp:
+\begin{equation}\label{eq:label-smoothing}
+L = -\sum_{k=1}^{K} q_k \log \hat{p}_k, \qquad
+q_k =
+\begin{cases}
+1 - \varepsilon + \varepsilon / K & \text{nếu } k = y, \\
+\varepsilon / K & \text{nếu } k \neq y.
+\end{cases}
+\end{equation}
+
+Hàm mất mát khi đó đạt cực tiểu bằng entropy $H(q) = -\sum_{k=1}^{K} q_k \log q_k > 0$ tại $\hat{p}_k = q_k$, thay vì tiến về 0 khi $\hat{p}_y \to 1$. Nhờ vậy, độ chênh giữa các logit được kìm lại ở mức vừa phải, giúp mô hình bớt quá tự tin và ổn định hơn trên tập valid.
+
+\section{Liên hệ với bài toán của nhóm}\label{sec:theory-fit}
+
+Dữ liệu chỉ có 65 người trong tập train và được đánh giá độc lập theo người, nên mô hình dễ bám theo thói quen riêng như cách đeo thiết bị. Nhóm vì thế duy trì nhánh mô hình cổ điển (Logistic Regression, Random Forest, HistGradientBoosting) trên đặc trưng tóm tắt để dễ kiểm soát độ phức tạp và ít nhạy với nhiễu từng bước. Với mạng học sâu, nhóm giữ kiến trúc gọn và kết hợp \texttt{Dropout1d} với \textit{label smoothing} nhằm hạn chế overfitting.
+
+Ngoài ra, độ dài chuỗi thay đổi nhiều và theo quy trình thu thập, pha \texttt{Transition} đi trước rồi mới tới pha \texttt{Gesture} ở cuối. Với mô hình cổ điển, nếu chỉ tính thống kê gộp cho cả chuỗi thì tín hiệu hai pha sẽ lẫn vào nhau, nên cần tách thêm thống kê cho đoạn cuối. Với học sâu, 1D-CNN phù hợp học các dao động ngắn khi pooling có mask và không trộn đều như \texttt{GAP}, còn LSTM phù hợp tổng hợp diễn biến theo thứ tự các pha.
+
+Việc duy trì song song hai hướng tiếp cận còn giúp trả lời trực tiếp hai câu hỏi ở Mục~\ref{sec:context}. Trên dữ liệu bảng, các mô hình cổ điển thuận tiện để đánh giá đóng góp riêng của từng nhóm đặc trưng cảm biến. Ở hướng học sâu, kiến trúc mạng cho phép xử lý trực tiếp từng chuỗi cảm biến, hoặc tách nhánh riêng cho IMU, cảm biến nhiệt và ToF trước khi ghép lại để phân loại.
+
+\chapter{Dự đoán chỉ dùng cảm biến IMU}\label{chap:imu}
+
+\section{Xây dựng bảng đặc trưng IMU}\label{sec:imu-tabular}
+
+Để biểu diễn các chuỗi dài ngắn khác nhau trong cùng một bảng, nhóm tổng hợp mỗi chuỗi thành một dòng có số cột cố định. Ngoài 17 kênh tín hiệu theo thời gian ở Mục~\ref{sec:data-imu} (Bảng~\ref{tab:imu-signals}), nhánh đặc trưng bảng tính thêm 12 kênh bổ sung theo từng bước.
+
+Các kênh bổ sung gồm độ lớn gia tốc tuyến tính cùng 7 kênh suy từ gia tốc: độ lớn gia tốc, hai góc nghiêng từ gia tốc, độ lớn độ giật giữa hai bước liên tiếp, trung bình và độ lệch chuẩn trượt 5 bước của độ lớn gia tốc, và độ lớn gia tốc sau khi trừ trung bình trượt 11 bước trên từng trục. Nhóm cũng tính thêm 4 kênh từ quaternion gồm ba góc Euler và góc xoay giữa hai bước tính qua tích vô hướng hai quaternion liên tiếp. Từ tổng cộng 29 kênh theo thời gian và cờ thiếu hướng \texttt{rot\_missing}, nhóm tạo một vectơ gồm 472 đặc trưng cho mỗi chuỗi (Bảng~\ref{tab:imu-tabular}).
+
+\paragraph{Chọn cửa sổ thời gian.}
+Nếu chỉ lấy trung bình trên toàn chuỗi, chuyển động đưa tay có thể lấn át những nhịp gãi ngắn ở cuối. Trong tập train, 6.622 trên 6.623 chuỗi kết thúc bằng pha \texttt{Gesture} với độ dài trung vị 31 bước. Vì vậy, nhóm tính thống kê trên cả chuỗi, trên 32 bước cuối để xấp xỉ pha \texttt{Gesture} và trên 16 bước cuối để tập trung vào phần cuối cử chỉ. Khi tạo đặc trưng, nhóm đếm ngược từ cuối chuỗi nên có thể áp dụng cùng quy trình khi dự đoán mà không cần cột \texttt{phase}.
+
+\begin{table}[htbp]
+\centering
+\caption{Các nhóm đặc trưng IMU của một chuỗi.}
+\label{tab:imu-tabular}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|p{7.6cm}|r|}
+\hline
+\textbf{Phạm vi} & \textbf{Cách tính} & \textbf{Số cột} \\
+\hline
+Cả chuỗi & Số bước và cờ có ít nhất một bước thiếu quaternion & 2 \\
+\hline
+Cả chuỗi & 8 thống kê trên 29 kênh & 232 \\
+\hline
+32 bước cuối & 8 thống kê trên 21 kênh & 168 \\
+\hline
+16 bước cuối & Trung bình và độ lệch chuẩn trên 11 kênh & 22 \\
+\hline
+Thay đổi đầu--cuối & Chênh lệch trung bình giữa 32 bước cuối và phần trước đó trên 14 kênh & 14 \\
+\hline
+32 bước cuối & Nhịp dao động (6), phổ tần số (12), tỉ lệ năng lượng theo trục (6) và tương quan (10) & 34 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Tổng số đặc trưng IMU}} & \textbf{472} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Biên độ và thay đổi tư thế.}
+Với mỗi kênh được chọn, tám thống kê gồm trung bình, độ lệch chuẩn, giá trị nhỏ nhất, ba phân vị 25\%, 50\%, 75\%, giá trị lớn nhất và khoảng tứ phân vị $Q_{75}-Q_{25}$. Trên 32 bước cuối, nhóm tính tám thống kê này trên 21 kênh (bỏ 3 trục gia tốc gốc, 4 thành phần quaternion và trung bình trượt 5 bước của độ lớn gia tốc). Trên 16 bước cuối, nhóm chỉ giữ trung bình và độ lệch chuẩn của 11 kênh cốt lõi gồm gia tốc tuyến tính (ba trục và độ lớn), phương thẳng đứng \texttt{grav} (ba trục) và vectơ tốc độ xoay (ba trục và độ lớn).
+
+Để mô tả sự thay đổi khi tay tới vị trí đích, nhóm lấy trung bình 32 bước cuối trừ trung bình phần trước đó trên 11 kênh này cùng hai góc nghiêng từ gia tốc và độ lớn gia tốc sau khi trừ trung bình trượt. Nếu chuỗi có tối đa 32 bước, nhóm dùng toàn bộ các bước hiện có cho cửa sổ 32 bước và đặt 14 giá trị chênh lệch bằng 0.
+
+\paragraph{Nhịp chuyển động và phối hợp giữa các trục.}
+Hai cử chỉ có thể có cùng gia tốc trung bình nhưng khác số lần đổi chiều. Trên 32 bước cuối, nhóm trừ trung bình của từng kênh rồi tính tỉ lệ các cặp bước liên tiếp trái dấu trên ba trục gia tốc tuyến tính và ba trục tốc độ xoay.
+
+Với ba tín hiệu độ lớn gồm góc xoay mỗi bước, gia tốc tuyến tính và gia tốc sau khi trừ trung bình trượt, nhóm dùng biến đổi Fourier nhanh (FFT) sau khi trừ trung bình. Mỗi tín hiệu cho bốn đặc trưng gồm tần số trội (chu kỳ trên bước) và tỉ lệ năng lượng khi chia đều các tần số dương thành ba dải thấp, trung bình, cao. Nhóm còn tính phần năng lượng của từng trục trong tổng năng lượng ba trục (cho gia tốc tuyến tính và tốc độ xoay) cùng hệ số tương quan giữa 10 cặp kênh để mô tả hướng chuyển động và mức độ biến thiên cùng nhau.
+
+\paragraph{Ví dụ.}
+Chuỗi véo cổ \texttt{SEQ\_003334} (thuộc tập train) gồm 101 bước, đánh số từ 0 đến 100. Trên 32 bước cuối (69--100), độ lớn tốc độ xoay mỗi bước có trung bình $0{,}05376$ và độ lệch chuẩn $0{,}03326$ radian mỗi bước. Hai số này trở thành hai cột trong cùng một dòng đặc trưng.
+
+Chỉ dùng trung bình góc xoay có thể dẫn đến nhầm lẫn ngay cả khi đã tách đoạn cuối. Với mỗi chuỗi, gọi $\mathcal{T}$ là tập chỉ số của tối đa 32 bước cuối và $\boldsymbol{\omega}_t$ là vectơ tốc độ xoay ở bước $t$. Đặc trưng đang xét là
+\[
+  u = \frac{1}{|\mathcal{T}|}\sum_{t \in \mathcal{T}}\|\boldsymbol{\omega}_t\|_2.
+\]
+Nhóm tính $u$ cho từng chuỗi véo cổ và gãi cổ trên tập train. Hình~\ref{fig:imu-neck-quartiles} cho thấy giá trị $0{,}05376$ của ví dụ trên nằm trong khoảng tứ phân vị của cả hai lớp. Hai lớp có mức xoay trung bình gần nhau. Vì vậy, ngoài $u$, nhóm giữ cả những đặc trưng mô tả hướng cổ tay, độ biến thiên và nhịp dao động của tín hiệu.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.24cm,y=0.88cm,font=\small]
+  \draw[->] (0,0) -- (8.5,0);
+  \foreach \x/\tick in {0/{0,04},2/{0,06},4/{0,08},6/{0,10},8/{0,12}}{
+    \draw (\x,0.06) -- (\x,-0.06) node[below] {\tick};
+  }
+  \node at (4,-0.91) {Góc xoay trung bình trong 32 bước cuối (rad/bước)};
+  \node[left] at (0,1.85) {Véo cổ};
+  \node[left] at (0,0.72) {Gãi cổ};
+  \draw[draw=blue!65!black,fill=blue!13] (1.0126,1.63) rectangle (5.8763,2.07);
+  \draw[draw=orange!75!black,fill=orange!22] (0.5884,0.50) rectangle (5.5801,0.94);
+  \draw[very thick] (3.0122,1.63) -- (3.0122,2.07) node[above] {$0{,}0701$};
+  \draw[very thick] (2.8232,0.50) -- (2.8232,2.07) node[above] {};
+  \draw[very thick] (2.8232,0.50) -- (2.8232,0.94) node[above] {$0{,}0682$};
+  \draw[densely dashed,thick] (1.376,0) -- (1.376,2.87) node[above right] {\texttt{SEQ\_003334}  $(0{,}05376)$};
+\end{tikzpicture}
+\caption{Phân bố của $u$ trên 520 chuỗi véo cổ và 520 chuỗi gãi cổ trong tập train. Mỗi thanh trải từ phân vị 25\% đến 75\% của một lớp, vạch liền là trung vị và đường đứt đánh dấu chuỗi ví dụ.}
+\label{fig:imu-neck-quartiles}
+\end{figure}
+
+\section{Các mô hình học máy cổ điển}\label{sec:imu-classical}
+
+Từ bảng 472 đặc trưng IMU ở Mục~\ref{sec:imu-tabular}, nhóm đánh giá ba mô hình học máy cổ điển đã trình bày ở Mục~\ref{sec:theory-classical}: mốc tuyến tính Logistic Regression, Random Forest (RF) và HistGradientBoosting (GB). Nhóm kiểm tra ảnh hưởng của từng nhóm đặc trưng, tinh chỉnh siêu tham số rồi phân tích lỗi dự đoán trên từng cử chỉ. Toàn bộ thí nghiệm chạy trên cùng 5 fold chia theo người ở Mục~\ref{sec:setup} với seed 42.
+
+\subsection{Mốc cơ sở Logistic Regression}\label{sec:imu-lr}
+
+% TODO: Bổ sung cấu hình và kết quả Logistic Regression (chuẩn hóa thang đo theo từng fold, phạt L2, điểm CV và OOF).
+
+\subsection{Ảnh hưởng của từng nhóm đặc trưng IMU}\label{sec:tree-imu-features}
+
+Để tách ảnh hưởng của đặc trưng khỏi việc tinh chỉnh mô hình, nhóm cố định cấu hình cơ sở cho hai mô hình cây. Với RF, nhóm dùng 250 cây, tối thiểu 2 mẫu mỗi lá và số cột ứng viên tại mỗi nút bằng phần nguyên căn bậc hai số cột đầu vào (chẳng hạn 15 cột khi đầu vào có 241 cột). Với GB (\texttt{HistGradientBoostingClassifier}), nhóm dùng 150 vòng với learning rate $0{,}08$, tối đa 127 khoảng rời rạc (\textit{histogram bin}), xét 25\% số cột ở mỗi nút, phạt L2 bằng 1, mỗi cây tối đa 15 lá và mỗi lá ít nhất 20 mẫu. Bảng~\ref{tab:imu-tree-inputs} so sánh hai mô hình khi cùng sử dụng từng bộ cột; mỗi dòng là một thí nghiệm riêng.
+
+\begin{table}[htbp]
+\centering
+\caption{Điểm CV khi thay đổi đầu vào IMU trên cùng 5 fold. Hai dòng C và D lần lượt bỏ một nhóm đặc trưng từ B.}
+\label{tab:imu-tree-inputs}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{|c|p{7.25cm}|r|c|c|}
+\hline
+ & \textbf{Bộ đặc trưng} & \textbf{Số cột} & \textbf{RF} & \textbf{GB} \\
+\hline
+A & Toàn bộ đặc trưng IMU & 472 & 0,7181 & \textbf{0,7618} \\
+B & Từ A, bỏ quaternion gốc, góc Euler và góc xoay tính bằng tích vô hướng hai quaternion & 376 & 0,7180 & 0,7587 \\
+C & Từ B, chỉ giữ thống kê toàn chuỗi, độ dài và cờ thiếu quaternion & 170 & 0,6897 & 0,7158 \\
+D & Từ B, bỏ các đặc trưng của vectơ tốc độ xoay và độ lớn của nó & 286 & 0,6918 & 0,7311 \\
+E & Các đặc trưng từ 11 kênh gia tốc tuyến tính, phương thẳng đứng \texttt{grav} và tốc độ xoay, cùng độ dài và cờ thiếu quaternion & 241 & \textbf{0,7241} & 0,7564 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Vai trò của đoạn cuối.}
+So với B, cấu hình C giảm 0,0283 điểm CV ở RF và 0,0429 ở GB. Cấu hình C bỏ cùng lúc thống kê 32 và 16 bước cuối, chênh lệch đầu--cuối và các đặc trưng dao động, năng lượng, tương quan ở đoạn cuối. Mức giảm đo đóng góp chung của các nhóm này; thí nghiệm chưa xác định riêng cửa sổ 32 bước đóng góp bao nhiêu.
+
+\paragraph{Vai trò của chuyển động xoay.}
+Khi chuyển từ B sang D, nhóm vẫn giữ phương thẳng đứng và gia tốc tuyến tính. Điểm CV giảm 0,0262 ở RF và 0,0276 ở GB. Kết quả này cho thấy thông tin cổ tay xoay như thế nào qua các bước bổ sung cho thông tin cổ tay đang nghiêng theo hướng nào.
+
+\paragraph{Chọn đầu vào.}
+Từ A sang E, điểm CV của RF tăng 0,0060, còn GB giảm 0,0054. Khi tinh chỉnh, nhóm chọn 241 cột của bộ E cho RF và toàn bộ 472 cột của bộ A cho GB. Trên cùng 472 cột ở dòng A, GB cao hơn RF 0,0437 điểm CV; trên cùng 241 cột ở dòng E, chênh lệch vẫn là 0,0323. Trong các cấu hình đã thử, ưu thế của GB vẫn xuất hiện khi hai mô hình nhận cùng đầu vào.
+
+\subsection{Tinh chỉnh siêu tham số Random Forest và HistGradientBoosting}\label{sec:tree-imu-tuning}
+
+Bảng~\ref{tab:imu-tree-tune} trình bày các thay đổi so với cấu hình cơ sở trên hai bộ đặc trưng đã chọn ở mục trước (241 cột bộ E cho RF và 472 cột bộ A cho GB). Nhóm xét điểm CV trung bình và độ lệch chuẩn giữa năm fold. Khi hai cấu hình GB có điểm CV gần nhau, nhóm xem thêm $F_1^{\mathrm{macro}}$ trên dự đoán OOF để đánh giá khả năng phân biệt từng cử chỉ mục tiêu.
+
+\begin{table}[htbp]
+\centering
+\caption{Các thí nghiệm tinh chỉnh trên 241 cột của RF và 472 cột của GB. Mỗi dòng thay đổi trực tiếp từ cấu hình cơ sở tương ứng.}
+\label{tab:imu-tree-tune}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{|l|p{6.8cm}|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Cấu hình} & \textbf{CV} & \textbf{$F_1^{\mathrm{macro}}$ OOF} \\
+\hline
+RF & Cơ sở, 250 cây, tối thiểu 2 mẫu mỗi lá & $0{,}7241\pm0{,}0113$ & 0,4992 \\
+RF & Tối thiểu 1 mẫu mỗi lá & $0{,}7193\pm0{,}0090$ & 0,4895 \\
+RF & Tối thiểu 4 mẫu mỗi lá & $0{,}7180\pm0{,}0135$ & 0,4912 \\
+RF & Tăng lên 500 cây & $0{,}7221\pm0{,}0107$ & 0,4952 \\
+\hline
+GB & Cơ sở, 150 vòng, learning rate 0,08 & $0{,}7618\pm0{,}0121$ & 0,5583 \\
+GB & Tăng số lá tối đa từ 15 lên 31 & $0{,}7562\pm0{,}0075$ & 0,5489 \\
+GB & Xét 50\% số cột ở mỗi nút & $0{,}7578\pm0{,}0076$ & 0,5531 \\
+GB & Cân bằng trọng số lớp & $0{,}7630\pm0{,}0103$ & 0,5585 \\
+GB & 250 vòng, learning rate 0,05 & $0{,}7628\pm0{,}0080$ & 0,5610 \\
+\hline
+\end{tabular}
+\end{table}
+
+Với RF, tăng từ 250 lên 500 cây làm điểm CV giảm 0,0020 (cấu hình 250 cây vẫn có điểm CV cao nhất trong các cấu hình RF đã thử). Tuy nhiên, cấu hình 500 cây có độ lệch chuẩn giữa các fold nhỏ hơn nhẹ và đủ số cây ổn định khi mở rộng sang bảng nhiều đặc trưng hơn ở chương đa cảm biến, nên nhóm giữ làm mốc đối chứng cố định.
+
+Với GB, tăng số lá tối đa lên 31 làm điểm CV giảm 0,0056 so với mức cơ sở. Nhóm giữ giới hạn 15 lá và chọn 250 vòng với learning rate 0,05. So với cân bằng trọng số lớp, cấu hình này thấp hơn 0,0002 điểm CV nhưng cao hơn 0,0025 về $F_1^{\mathrm{macro}}$ OOF và có độ lệch chuẩn giữa các fold nhỏ hơn. Do nhóm mới chạy một seed, các chênh lệch nhỏ này cần được kiểm chứng thêm.
+
+\subsection{Kết quả và phân tích lỗi trên nhánh cổ điển}\label{sec:tree-imu-results}
+
+Nhóm đánh giá RF 500 cây và GB 250 vòng trên 5 fold và dự đoán OOF theo quy trình ở Mục~\ref{sec:setup}. Với dự đoán OOF, mỗi chuỗi chỉ đi qua mô hình được huấn luyện trên bốn fold không chứa người thực hiện chuỗi đó (Bảng~\ref{tab:imu-tree-results}).
+
+% Ghi chu: diem tap test RF 0,7641 va GB 0,8141 chuyen sang Chuong 6
+\begin{table}[htbp]
+\centering
+\caption{Kết quả của các mô hình cổ điển chỉ dùng IMU. Ba cột OOF tính trên 6.623 chuỗi của tập train.}
+\label{tab:imu-tree-results}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{Trung bình 5 fold}} & \multicolumn{3}{c|}{\textbf{OOF}} \\
+\cline{2-6}
+\textbf{Mô hình} & \textbf{Train} & \textbf{CV} & \textbf{$F_1^{\mathrm{bin}}$} & \textbf{$F_1^{\mathrm{macro}}$} & \textbf{Score} \\
+\hline
+Logistic Regression & -- & -- & -- & -- & -- \\
+RF, 500 cây & 0,9986 & 0,7221 & 0,9493 & 0,4952 & 0,7223 \\
+GB, 250 vòng & 1,0000 & 0,7628 & 0,9655 & 0,5610 & \textbf{0,7632} \\
+\hline
+\end{tabular}
+\end{table}
+
+GB đạt điểm cao hơn RF ở cả năm fold valid, với chênh lệch từ 0,0268 đến 0,0595, còn điểm CV trung bình chênh 0,0407 (0,7628 so với 0,7221 ở Bảng~\ref{tab:imu-tree-results}). Hai mô hình đều đạt Score gần 1 trên tập train nhưng giảm rõ rệt trên người chưa gặp, cho thấy dấu hiệu overfitting.
+
+\paragraph{Phân tích dự đoán trên một chuỗi.}
+Xét lại \texttt{SEQ\_003334} ở fold 0. Cả hai mô hình đều dự đoán đúng nhãn véo cổ. Với RF, véo cổ đạt $25{,}93\%$, tiếp theo là véo má với $17{,}87\%$. Với GB, véo cổ đạt $69{,}24\%$, tiếp theo là nhổ lông mày với $15{,}77\%$. Trong bài toán 18 lớp, RF vẫn chọn véo cổ dù xác suất dưới $50\%$ vì đây là giá trị lớn nhất trong 18 lớp. Ví dụ này minh họa cách chọn nhãn; để so sánh hai mô hình, nhóm xét toàn bộ dự đoán OOF.
+
+\paragraph{Các cặp cử chỉ dễ nhầm.}
+Khi chuyển từ RF sang GB, $F_1^{\mathrm{bin}}$ tăng 0,0162 còn $F_1^{\mathrm{macro}}$ tăng 0,0658. Phần lớn chênh lệch Score đến từ khả năng phân biệt các cử chỉ cụ thể. Để xác định cử chỉ nào được cải thiện, nhóm tính độ nhạy (recall) của mỗi lớp bằng số chuỗi được dự đoán đúng chia cho tổng số chuỗi có nhãn thật thuộc lớp đó.
+
+\begin{table}[htbp]
+\centering
+\caption{Recall OOF trên tám cử chỉ mục tiêu. Cột cuối ghi nhãn sai thường gặp nhất của GB và số lần nhầm theo chiều từ trái sang phải.}
+\label{tab:imu-tree-errors}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{|l|r|r|r|l|}
+\hline
+\textbf{Cử chỉ thật} & \textbf{Số mẫu} & \textbf{RF} & \textbf{GB} & \textbf{GB nhầm nhiều nhất sang} \\
+\hline
+Kéo tóc trên tai & 518 & 48,5\% & 54,8\% & Véo cổ (82) \\
+Véo má & 517 & 35,4\% & 40,6\% & Véo cổ (73) \\
+Nhổ lông mày & 518 & 26,4\% & 36,3\% & Nhổ lông mi (98) \\
+Nhổ lông mi & 520 & 56,5\% & 56,5\% & Nhổ lông mày (89) \\
+Kéo tóc vùng trán & 520 & 55,6\% & 59,8\% & Nhổ lông mày (46) \\
+Gãi trán & 520 & 62,5\% & 74,0\% & Kéo tóc vùng trán (31) \\
+Véo cổ & 520 & 33,5\% & 43,1\% & Kéo tóc trên tai (78) \\
+Gãi cổ & 520 & 35,4\% & 50,2\% & Véo cổ (70) \\
+\hline
+\end{tabular}
+\end{table}
+
+Theo Bảng~\ref{tab:imu-tree-errors}, GB nhận đúng 261 trong 520 chuỗi gãi cổ, tăng 77 chuỗi so với RF. Tuy vậy, GB vẫn nhầm 70 lần từ gãi cổ sang véo cổ và 66 lần theo chiều ngược lại. Với hai vị trí gần nhau quanh mắt, số lần nhầm giữa nhổ lông mày và nhổ lông mi lên tới $98+89=187$. Các lỗi này làm giảm $F_1^{\mathrm{macro}}$ dù mô hình vẫn xác định đúng nhóm mục tiêu.
+
+Sau khi gộp mười cử chỉ không mục tiêu theo quy tắc chấm điểm, GB còn 1.882 lỗi giữa các cử chỉ mục tiêu và 289 lỗi giữa nhóm mục tiêu và không mục tiêu. IMU ghi chuyển động và tư thế cổ tay, trong khi vị trí tiếp xúc của ngón tay chỉ có thể được suy ra gián tiếp. Sự chồng lấn ở Hình~\ref{fig:imu-neck-quartiles} và các cặp nhầm lẫn trên cho thấy vì sao việc phân biệt cử chỉ cụ thể vẫn khó ngay cả khi $F_1^{\mathrm{bin}}$ đã đạt 0,9655.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.11cm,y=0.75cm,font=\small,
+  imuCell/.style={minimum width=1.10cm,minimum height=0.74cm,inner sep=0pt}]
+  \definecolor{imuBlue}{RGB}{22,74,126}
+  \node[font=\small\bfseries] at (4,3.65) {Nhãn dự đoán};
+  \node[anchor=east,font=\small\bfseries] at (-0.55,0.92) {Nhãn thật};
+  \foreach \i/\ten in {0/Tóc trên tai,1/Véo má,2/Lông mày,3/Lông mi,4/Tóc vùng trán,5/Gãi trán,6/Véo cổ,7/Gãi cổ,8/Không mục tiêu}{
+    \node[anchor=east] at (-0.55,-\i) {\ten};
+    \node[rotate=53,anchor=west,font=\footnotesize] at (\i,0.52) {\ten};
+  }
+  \node[imuCell,fill=imuBlue!97,text=white,font=\small\bfseries] at (0,0) {284};
+  \node[imuCell,fill=imuBlue!12] at (1,0) {27};
+  \node[imuCell,fill=imuBlue!9] at (2,0) {18};
+  \node[imuCell,fill=imuBlue!6] at (3,0) {10};
+  \node[imuCell,fill=imuBlue!12] at (4,0) {26};
+  \node[imuCell,fill=imuBlue!6] at (5,0) {8};
+  \node[imuCell,fill=imuBlue!30] at (6,0) {82};
+  \node[imuCell,fill=imuBlue!15] at (7,0) {37};
+  \node[imuCell,fill=imuBlue!12] at (8,0) {26};
+  \node[imuCell,fill=imuBlue!15] at (0,-1) {35};
+  \node[imuCell,fill=imuBlue!73,text=white,font=\small\bfseries] at (1,-1) {210};
+  \node[imuCell,fill=imuBlue!27] at (2,-1) {72};
+  \node[imuCell,fill=imuBlue!15] at (3,-1) {37};
+  \node[imuCell,fill=imuBlue!15] at (4,-1) {37};
+  \node[imuCell,fill=imuBlue!8] at (5,-1) {15};
+  \node[imuCell,fill=imuBlue!27] at (6,-1) {73};
+  \node[imuCell,fill=imuBlue!13] at (7,-1) {29};
+  \node[imuCell,fill=imuBlue!6] at (8,-1) {9};
+  \node[imuCell,fill=imuBlue!7] at (0,-2) {13};
+  \node[imuCell,fill=imuBlue!23] at (1,-2) {59};
+  \node[imuCell,fill=imuBlue!65,text=white,font=\small\bfseries] at (2,-2) {188};
+  \node[imuCell,fill=imuBlue!36] at (3,-2) {98};
+  \node[imuCell,fill=imuBlue!24] at (4,-2) {63};
+  \node[imuCell,fill=imuBlue!14] at (5,-2) {34};
+  \node[imuCell,fill=imuBlue!11] at (6,-2) {24};
+  \node[imuCell,fill=imuBlue!14] at (7,-2) {32};
+  \node[imuCell,fill=imuBlue!5] at (8,-2) {7};
+  \node[imuCell,fill=imuBlue!8] at (0,-3) {14};
+  \node[imuCell,fill=imuBlue!12] at (1,-3) {28};
+  \node[imuCell,fill=imuBlue!32] at (2,-3) {89};
+  \node[imuCell,fill=imuBlue!100,text=white,font=\small\bfseries] at (3,-3) {294};
+  \node[imuCell,fill=imuBlue!14] at (4,-3) {33};
+  \node[imuCell,fill=imuBlue!10] at (5,-3) {22};
+  \node[imuCell,fill=imuBlue!7] at (6,-3) {12};
+  \node[imuCell,fill=imuBlue!9] at (7,-3) {17};
+  \node[imuCell,fill=imuBlue!7] at (8,-3) {11};
+  \node[imuCell,fill=imuBlue!10] at (0,-4) {21};
+  \node[imuCell,fill=imuBlue!17] at (1,-4) {42};
+  \node[imuCell,fill=imuBlue!18] at (2,-4) {46};
+  \node[imuCell,fill=imuBlue!6] at (3,-4) {10};
+  \node[imuCell,fill=imuBlue!100,text=white,font=\small\bfseries] at (4,-4) {311};
+  \node[imuCell,fill=imuBlue!12] at (5,-4) {27};
+  \node[imuCell,fill=imuBlue!11] at (6,-4) {25};
+  \node[imuCell,fill=imuBlue!8] at (7,-4) {14};
+  \node[imuCell,fill=imuBlue!11] at (8,-4) {24};
+  \node[imuCell,fill=imuBlue!4] at (0,-5) {4};
+  \node[imuCell,fill=imuBlue!9] at (1,-5) {18};
+  \node[imuCell,fill=imuBlue!9] at (2,-5) {18};
+  \node[imuCell,fill=imuBlue!9] at (3,-5) {19};
+  \node[imuCell,fill=imuBlue!13] at (4,-5) {31};
+  \node[imuCell,fill=imuBlue!100,text=white,font=\small\bfseries] at (5,-5) {385};
+  \node[imuCell,fill=imuBlue!5] at (6,-5) {5};
+  \node[imuCell,fill=imuBlue!13] at (7,-5) {30};
+  \node[imuCell,fill=imuBlue!6] at (8,-5) {10};
+  \node[imuCell,fill=imuBlue!29] at (0,-6) {78};
+  \node[imuCell,fill=imuBlue!23] at (1,-6) {61};
+  \node[imuCell,fill=imuBlue!10] at (2,-6) {20};
+  \node[imuCell,fill=imuBlue!11] at (3,-6) {24};
+  \node[imuCell,fill=imuBlue!13] at (4,-6) {29};
+  \node[imuCell,fill=imuBlue!6] at (5,-6) {8};
+  \node[imuCell,fill=imuBlue!77,text=white,font=\small\bfseries] at (6,-6) {224};
+  \node[imuCell,fill=imuBlue!25] at (7,-6) {66};
+  \node[imuCell,fill=imuBlue!6] at (8,-6) {10};
+  \node[imuCell,fill=imuBlue!17] at (0,-7) {41};
+  \node[imuCell,fill=imuBlue!15] at (1,-7) {36};
+  \node[imuCell,fill=imuBlue!10] at (2,-7) {22};
+  \node[imuCell,fill=imuBlue!7] at (3,-7) {13};
+  \node[imuCell,fill=imuBlue!10] at (4,-7) {21};
+  \node[imuCell,fill=imuBlue!16] at (5,-7) {39};
+  \node[imuCell,fill=imuBlue!26] at (6,-7) {70};
+  \node[imuCell,fill=imuBlue!89,text=white,font=\small\bfseries] at (7,-7) {261};
+  \node[imuCell,fill=imuBlue!9] at (8,-7) {17};
+  \node[imuCell,fill=imuBlue!5] at (0,-8) {31};
+  \node[imuCell,fill=imuBlue!4] at (1,-8) {10};
+  \node[imuCell,fill=imuBlue!4] at (2,-8) {10};
+  \node[imuCell,fill=imuBlue!4] at (3,-8) {13};
+  \node[imuCell,fill=imuBlue!5] at (4,-8) {22};
+  \node[imuCell,fill=imuBlue!4] at (5,-8) {18};
+  \node[imuCell,fill=imuBlue!4] at (6,-8) {14};
+  \node[imuCell,fill=imuBlue!7] at (7,-8) {57};
+  \node[imuCell,fill=imuBlue!100,text=white,font=\small\bfseries] at (8,-8) {2295};
+  \draw[black!60] (7.5,0.5) -- (7.5,-8.5);
+  \draw[black!60] (-0.5,-7.5) -- (8.5,-7.5);
+\end{tikzpicture}
+\caption{Ma trận nhầm lẫn OOF của GB chỉ dùng IMU trên 6.623 chuỗi sau khi gộp thành 9 lớp. Số trong ô là số chuỗi, màu càng đậm thì tỉ lệ trong hàng càng cao. Đường kẻ tách tám cử chỉ mục tiêu khỏi nhóm còn lại.}
+\label{fig:imu-gb-cm}
+\end{figure}
+
+Hình~\ref{fig:imu-gb-cm} cho phép phân biệt hai loại lỗi. Trên hàng gãi cổ, 70 chuỗi bị nhận thành véo cổ vẫn được tính đúng khi đánh giá nhị phân. Ngược lại, 17 chuỗi rơi vào cột không mục tiêu là các trường hợp bị bỏ sót. Tính trên cả tám hàng mục tiêu, GB bỏ sót 114 trong 4.153 chuỗi, so với 259 ở RF. Ở chiều ngược lại, GB nhận nhầm 175 trong 2.470 chuỗi không mục tiêu thành cử chỉ mục tiêu, so với 157 ở RF.
+
+Trên cùng tập OOF, GB giảm 145 trường hợp bỏ sót nhưng tăng 18 trường hợp cảnh báo nhầm. Nhóm chọn GB làm mô hình cây chính cho đầu vào IMU vì điểm CV và cả hai thành phần của Score OOF đều cao hơn RF. Hạn chế lớn nhất của nhánh bảng vẫn là xác định đúng cử chỉ khi các động tác có tư thế cổ tay gần nhau. Để kiểm tra xem việc học trực tiếp trên chuỗi theo từng bước có cải thiện được khả năng phân biệt cử chỉ cụ thể hay không, nhóm tiếp tục đánh giá các mô hình học sâu ở mục tiếp theo.
+
+\section{Các mô hình học sâu}\label{sec:imu-dl}
+
+Thay vì tổng hợp cả chuỗi thành một dòng đặc trưng như ở Mục~\ref{sec:imu-tabular}, các mô hình học sâu học trực tiếp trên chuỗi tín hiệu IMU theo từng bước thời gian.
+
+\subsection{Mạng tích chập một chiều (1D-CNN)}\label{sec:imu-cnn}
+
+\paragraph{Đầu vào, kiến trúc đề xuất và thiết lập huấn luyện.}
+Nhóm đưa mỗi chuỗi về khung 128 bước bằng cách cắt giữ tối đa 128 bước cuối và \textit{left-padding} số 0 ở đầu. Khung này phủ 95,4\% chuỗi tập train và giữ đủ 100\% pha \texttt{Gesture} (trung vị 31 bước ở cuối), với vùng padding chiếm trung bình 47,0\%.
+
+Mỗi bước gồm 14 kênh: 11 kênh từ Bảng~\ref{tab:imu-signals} (\texttt{lin\_acc} 3, \texttt{grav} 3, \texttt{angvel} 3, \texttt{angvel\_mag} 1, \texttt{rot\_missing} 1) cộng 3 kênh \texttt{jerk} (sai phân liên tiếp của \texttt{lin\_acc}). Nhóm bỏ \texttt{acc} và \texttt{rot} gốc để gọn vì \texttt{acc} đã được tách thành \texttt{grav} và \texttt{lin\_acc}, còn chỉ 42/6.623 chuỗi tập train thiếu hướng. Trong từng fold, cả 14 kênh được chuẩn hóa z-score trên bước thực trong khung 128 bước của phần train, còn vị trí padding gán 0 kèm mask.
+
+Kiến trúc đề xuất gồm hai lớp \texttt{Conv1d} (128 và 256 kênh, $k = 3$, ReLU, stride 1, padding 1, không BatchNorm, không \texttt{MaxPool}). Sau mỗi ReLU, feature map được nhân lại với mask để chặn bias padding lan rộng rồi đi qua \texttt{Dropout1d(0,2)} (Mục~\ref{sec:theory-reg}). Mô hình bỏ \texttt{Flatten} (gán trọng số cứng theo vị trí và đẩy riêng lớp Linear lên 589.842 tham số) lẫn \texttt{GAP}. Thay vào đó, tầng \texttt{head\_tail(32)} tính \textit{masked average pooling} riêng trên 96 bước đầu (Head) và 32 bước cuối (Tail), nối thành vectơ 512 chiều qua \texttt{Dropout(0,3)} và Linear (113.298 tham số, Hình~\ref{fig:imu-cnn-final}):
+\begin{equation}\label{eq:head-tail}
+\mathbf{h}_{\mathrm{head}} = \frac{\sum_{t=1}^{96} m_t \mathbf{h}_t}{\max\!\left(1, \sum_{t=1}^{96} m_t\right)}, \qquad
+\mathbf{h}_{\mathrm{tail}} = \frac{\sum_{t=97}^{128} m_t \mathbf{h}_t}{\max\!\left(1, \sum_{t=97}^{128} m_t\right)}, \qquad
+\mathbf{h} = [\mathbf{h}_{\mathrm{head}};\; \mathbf{h}_{\mathrm{tail}}],
+\end{equation}
+với $\mathbf{h}_t \in \mathbb{R}^C$ là đầu ra backbone tại bước $t$, $m_t \in \{0, 1\}$ là mask bước thực, và mẫu số $\max(1, \sum m_t)$ tránh chia 0 khi chuỗi có độ dài $L \le 32$. Trên 6.622 chuỗi có pha \texttt{Gesture}, mốc 32 bước lệch trung bình 2,39 bước so với ranh giới thực, thấp hơn mức 7,62 bước khi chia đôi (50\%/50\%) phần bước thực trong khung 128 bước.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=6mm,
+    font=\small,
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=14mm, font=\small},
+    conv/.style={box, fill=blue!10},
+    dim/.style={font=\scriptsize, text=black!75, below=1.8mm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  \node[box]                (in)  {Đầu vào\\14 kênh};
+  \node[conv, right=of in]  (c1)  {\texttt{Conv1d} 128, $k=3$\\ReLU, nhân mask\\\texttt{Dropout1d(0,2)}};
+  \node[conv, right=of c1]  (c2)  {\texttt{Conv1d} 256, $k=3$\\ReLU, nhân mask\\\texttt{Dropout1d(0,2)}};
+  \node[box, fill=green!10, right=of c2]  (ht)  {\texttt{head\_tail}\\(96 $|$ 32 bước)};
+  \node[box, fill=yellow!15, right=of ht] (fc)  {\texttt{Dropout(0,3)}\\Linear + Softmax};
+
+  \node[dim] at (in.south) {$14 \times 128$};
+  \node[dim] at (c1.south) {$128 \times 128$};
+  \node[dim] at (c2.south) {$256 \times 128$};
+  \node[dim] at (ht.south) {$512$};
+  \node[dim] at (fc.south) {$18$ lớp};
+
+  \foreach \a/\b in {in/c1, c1/c2, c2/ht, ht/fc}
+    \draw[arr] (\a) -- (\b);
+\end{tikzpicture}}
+\caption{Kiến trúc mạng 1D-CNN chỉ dùng IMU được chọn (113.298 tham số, không dùng \texttt{MaxPool}). Số bên dưới mỗi khối là kích thước đầu ra.}
+\label{fig:imu-cnn-final}
+\end{figure}
+
+Mô hình huấn luyện bằng AdamW (learning rate cố định $10^{-3}$, weight decay bằng 0, tương đương Adam), batch size 64 và cross-entropy kèm \textit{label smoothing} $\varepsilon = 0{,}1$ (Mục~\ref{sec:theory-reg}). Mỗi lần chạy kéo dài tối đa 200 epoch, dừng sớm sau 20 epoch Score tập valid không tăng, đánh giá trên 5 fold $\times$ 3 seed (Mục~\ref{sec:setup}). Với thiết lập này, 1D-CNN đạt CV $0{,}7922 \pm 0{,}0018$ (độ lệch chuẩn giữa 3 seed) và OOF $0{,}7957$ ($F_1^{\mathrm{bin}} = 0{,}9779$, $F_1^{\mathrm{macro}} = 0{,}6135$).
+
+\paragraph{Phân tích đối chứng (ablation).}
+Để kiểm chứng vai trò của từng lựa chọn thiết kế, Bảng~\ref{tab:imu-cnn-ablation} tổng hợp kết quả đối chứng trên tầng readout, kích thước kernel và cấu hình backbone.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả đối chứng (ablation) các thành phần của mạng 1D-CNN chỉ dùng IMU.}
+\label{tab:imu-cnn-ablation}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{|l|r|c|}
+\hline
+\textbf{Biến thể đối chứng} & \textbf{Tham số} & \textbf{Điểm CV} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Tầng readout (1 lớp \texttt{Conv1d} 128 kênh, $k = 3$)}} \\
+\hline
+\texttt{GAP} (tính cả padding) & 7.826 & 0,6900 \\
+\texttt{Masked GAP} (bỏ padding, không tách pha) & 7.826 & 0,7016 \\
+\texttt{tail\_only(32)} (có mask) & 7.826 & 0,7253 \\
+\texttt{avg\_max} (có mask) & 10.130 & 0,7243 \\
+\texttt{head\_tail(28)} & 10.130 & 0,7551 \\
+\texttt{head\_tail(32)} (\textit{chọn}) & 10.130 & \textbf{0,7596} \\
+\texttt{head\_tail(38)} & 10.130 & 0,7429 \\
+\hline
+\multicolumn{3}{|l|}{\textit{Kích thước kernel (1 lớp \texttt{Conv1d} 128 kênh, \texttt{head\_tail(32)})}} \\
+\hline
+$k = 1$ & 6.546 & 0,7297 \\
+$k = 5$ & 13.714 & 0,7556 \\
+$k = 7$ & 17.298 & 0,7537 \\
+$k = 15$ & 31.634 & 0,7484 \\
+Đa nhánh $[3, 7, 15]$ & 19.594 & 0,7566 \\
+\hline
+\multicolumn{3}{|l|}{\textit{Backbone, \texttt{Dropout1d} và \texttt{MaxPool} ($k = 3$, \texttt{head\_tail} 32 bước gốc)}} \\
+\hline
+1 lớp $[512]$ & 40.466 & 0,7710 \\
+2 lớp $[128, 256]$, không \texttt{Dropout1d} & 113.298 & 0,7881 \\
+2 lớp $[128, 256]$ + \texttt{Dropout1d(0,2)} (\textit{đề xuất}) & 113.298 & \textbf{0,7922} \\
+3 lớp $[128, 128, 256]$ + \texttt{Dropout1d(0,2)} & 162.578 & 0,7913 \\
+2 lớp $[128, 256]$ + \texttt{Dropout1d(0,2)} + \texttt{MaxPool}$\times 2$ & 113.298 & 0,7828 \\
+\hline
+\end{tabular}
+\vspace{2pt}
+\par\footnotesize\textit{Ghi chú: Điểm CV là trung bình 5 fold $\times$ 3 seed; các biến thể nhóm kernel so với mốc \texttt{head\_tail(32)} ($k = 3$, 0,7596) ở nhóm trên; đa nhánh $[3, 7, 15]$ chia 128 kênh thành $(43, 43, 42)$ rồi ghép lại.}
+\end{table}
+
+Ở nhóm readout, loại bỏ padding (\texttt{Masked GAP}) chỉ tăng 0,0116 so với \texttt{GAP}, còn tách pha bằng \texttt{head\_tail(32)} tăng thêm 0,0580 và thắng \texttt{Masked GAP} ở cả 15/15 lần chạy. So với \texttt{avg\_max} (ghép trung bình và cực đại có mask, cùng 10.130 tham số) và \texttt{tail\_only(32)}, \texttt{head\_tail(32)} vẫn vượt lần lượt khoảng 0,035 và 0,034 điểm, cho thấy lợi ích đến từ việc giữ riêng pha đưa tay và pha thực hiện cử chỉ. Khi mở rộng đuôi lên 38 bước, điểm giảm về 0,7429 do lấn nhiều sang pha \texttt{Transition}.
+
+Trên \texttt{head\_tail(32)}, kernel $k = 3$ đạt điểm cao nhất (0,7596), còn hạ về $k = 1$ làm mất quan hệ giữa các bước liền kề nên tụt về 0,7297. Khi kéo dài kernel hay ghép đa nhánh $[3, 7, 15]$, điểm đều giảm nhẹ vì bộ lọc dài dễ làm mờ chi tiết ngắn và lấn qua ranh giới bước 96 và 97. Ở thử nghiệm phụ trên \texttt{GAP}, tăng kernel lên $k = 31$ nâng CV từ 0,6900 lên 0,7073 nhưng tăng tham số hơn 7 lần (58.002), và hiệu ứng này không còn cần thiết khi đã tách pha.
+
+Về độ sâu backbone, bản 1 lớp 512 kênh bị underfitting (train score 0,844, train loss 1,28 so với mức sàn entropy 0,58). Bản 2 lớp không \texttt{Dropout1d} đạt CV 0,7881 (thắng bản 1 lớp ở 15/15 lần chạy) nhưng bắt đầu overfitting (train score 0,918), nên thêm \texttt{Dropout1d(0,2)} hạ train score về 0,905 và đẩy CV lên 0,7922. Nếu tăng lên 3 lớp, số tham số tăng thêm 43,5\% nhưng CV không cải thiện (0,7913, nằm trong độ lệch chuẩn 0,0018 giữa 3 seed, train score 0,930).
+
+Đặt \texttt{MaxPool}$\times 2$ nén chuỗi 4 lần (co mốc Head/Tail còn 24 và 8 bước) làm CV giảm 0,0094 và thua ở 13/15 lần chạy. Trên OOF (0,7849), $F_1^{\mathrm{bin}}$ gần như giữ nguyên (0,9767) nhưng $F_1^{\mathrm{macro}}$ giảm 0,0204 xuống 0,5931, cho thấy gộp mẫu xóa bớt chi tiết phân biệt 8 cử chỉ mục tiêu.
+
+\subsection{Mạng bộ nhớ dài-ngắn hạn (LSTM)}\label{sec:imu-lstm}
+
+% TODO: Bổ sung cấu hình và kết quả mô hình LSTM / CNN+LSTM trên cùng 5 fold IMU.
+
+%=====================================================================
+%  TÀI LIỆU THAM KHẢO (chuẩn IEEE, khai báo trong references.bib)
+% =====================================================================
+
+\clearpage
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% =====================================================================
+%  PHỤ LỤC
+% =====================================================================
+\appendix
+\chapter{Phân công công việc}
+
+
+\end{document}
