@@ -18,21 +18,21 @@ Bài toán đặt ra là xây dựng một quy trình (\textit{pipeline}) học 
 \begin{tikzpicture}[
   node distance=0.55cm and 0.6cm,
   box/.style={
-    rectangle, rounded corners=3pt, draw=black!75, line width=0.6pt,
-    fill=blue!6, text width=3.3cm, minimum height=1.32cm,
+    rectangle, rounded corners=3pt, draw=black, line width=0.6pt,
+    fill=white, text width=3.3cm, minimum height=1.32cm,
     align=center, font=\scriptsize
   },
   stage/.style={
-    rectangle, rounded corners=3pt, draw=teal!80!black, line width=0.6pt,
-    fill=teal!8, text width=3.3cm, minimum height=1.32cm,
+    rectangle, rounded corners=3pt, draw=black, line width=0.6pt,
+    fill=white, text width=3.3cm, minimum height=1.32cm,
     align=center, font=\scriptsize
   },
   deploy/.style={
-    rectangle, rounded corners=3pt, draw=red!65!black, line width=0.6pt,
-    fill=red!6, text width=3.3cm, minimum height=1.32cm,
+    rectangle, rounded corners=3pt, draw=black, line width=0.6pt,
+    fill=white, text width=3.3cm, minimum height=1.32cm,
     align=center, font=\scriptsize
   },
-  arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=black!75}
+  arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=black}
 ]
   \node[box] (crawl) {\textbf{1. Thu thập dữ liệu}\\Google Play Top Charts};
   \node[box, right=of crawl] (dedup1) {\textbf{2. Lọc trùng tầng 1}\\Chuẩn hóa L1 mức thô};
