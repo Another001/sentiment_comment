@@ -34,6 +34,7 @@ REQUIRED_BACKEND_MODULES = (
     "numpy",
     "nltk",
     "symspellpy",
+    "google_play_scraper",
 )
 
 

@@ -45,9 +45,19 @@ async function proxyRequest(
     });
 
     const responseHeaders = new Headers();
-    for (const key of ["content-type", "content-disposition", "cache-control"]) {
+    for (const key of [
+      "content-type",
+      "content-disposition",
+      "cache-control",
+      "x-accel-buffering",
+    ]) {
       const value = upstream.headers.get(key);
       if (value) responseHeaders.set(key, value);
+    }
+    const upstreamContentType = upstream.headers.get("content-type") || "";
+    if (upstreamContentType.includes("text/event-stream")) {
+      responseHeaders.set("cache-control", "no-cache, no-transform");
+      responseHeaders.set("x-accel-buffering", "no");
     }
 
     return new Response(upstream.body, {

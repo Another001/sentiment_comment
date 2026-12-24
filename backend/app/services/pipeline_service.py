@@ -14,10 +14,10 @@ from app.services.model_registry import registry
 _DATA_FUNNEL: list[FunnelStep] = [
     FunnelStep(
         step=1,
-        stage="Sau gán nhãn sơ bộ (LLM)",
+        stage="Sau gán nhãn sơ bộ",
         count=86945,
         delta=0,
-        note="Tổng số bình luận sau lọc trùng L1 và gán nhãn tự động theo system_prompt.txt.",
+        note="Tổng số bình luận sau lọc trùng tầng 1 và gán nhãn theo bộ quy tắc 3 lớp.",
     ),
     FunnelStep(
         step=2,

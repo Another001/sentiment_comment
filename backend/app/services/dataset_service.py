@@ -25,6 +25,10 @@ def _slugify(value: str) -> str:
     return slug or "game"
 
 
+def _normalize_name(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(value).lower()).strip()
+
+
 def _compute_star_matrix(frame: pd.DataFrame) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for star in range(1, 6):
@@ -60,6 +64,7 @@ class DatasetService:
         self._games_list: list[dict[str, Any]] = []
         self._slug_to_name: dict[str, str] = {}
         self._name_to_summary: dict[str, dict[str, Any]] = {}
+        self._norm_name_to_match: dict[str, dict[str, str]] = {}
 
     def ensure_loaded(self) -> None:
         with self._lock:
@@ -123,6 +128,7 @@ class DatasetService:
             games_list: list[dict[str, Any]] = []
             slug_to_name: dict[str, str] = {}
             name_to_summary: dict[str, dict[str, Any]] = {}
+            norm_name_to_match: dict[str, dict[str, str]] = {}
 
             grouped = df.groupby("name", sort=False)
             for game_name, gdf in grouped:
@@ -164,6 +170,9 @@ class DatasetService:
                 games_list.append(item)
                 slug_to_name[slug] = gname
                 name_to_summary[gname] = item
+                norm_key = _normalize_name(gname)
+                if norm_key and norm_key not in norm_name_to_match:
+                    norm_name_to_match[norm_key] = {"game_slug": slug, "name": gname}
 
             games_list.sort(key=lambda x: (-x["negative_rate"], -x["total_reviews"], x["name"]))
 
@@ -171,6 +180,7 @@ class DatasetService:
             self._games_list = games_list
             self._slug_to_name = slug_to_name
             self._name_to_summary = name_to_summary
+            self._norm_name_to_match = norm_name_to_match
             self._global_overview = {
                 "total_reviews": total_reviews,
                 "total_games": len(games_list),
@@ -196,6 +206,19 @@ class DatasetService:
                 "star_matrix": star_matrix,
             }
             self._initialized = True
+
+    def find_matching_game(self, title: str) -> dict[str, str] | None:
+        self.ensure_loaded()
+        if not title:
+            return None
+        norm_key = _normalize_name(title)
+        if norm_key in self._norm_name_to_match:
+            return dict(self._norm_name_to_match[norm_key])
+        slug_key = _slugify(title)
+        if slug_key in self._slug_to_name:
+            name = self._slug_to_name[slug_key]
+            return {"game_slug": slug_key, "name": name}
+        return None
 
     def get_diagnostics(self) -> dict[str, Any]:
         exists = self.csv_path.exists()

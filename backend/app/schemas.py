@@ -336,3 +336,43 @@ class BriefGenerateResponse(BaseModel):
     title: str
     filename: str
     markdown: str
+
+
+class LiveQuickPick(BaseModel):
+    app_id: str
+    title: str
+    tag: str
+
+
+class LivePresetsResponse(BaseModel):
+    quick_picks: list[LiveQuickPick]
+    models: list[ModelMetadata]
+    fallback_available: bool
+
+
+class LiveGameSearchItem(BaseModel):
+    app_id: str
+    title: str
+    developer: str
+    icon: str
+    score: float
+    installs: str
+    genre: str
+    url: str
+    in_dataset: bool
+    matched_game_slug: str | None = None
+    matched_game_name: str | None = None
+
+
+class LiveSearchResponse(BaseModel):
+    query: str
+    items: list[LiveGameSearchItem]
+
+
+class LiveAnalyzeRequest(BaseModel):
+    app_id_or_url: str = ""
+    count: int = Field(default=100, ge=10, le=200)
+    sort: Literal["newest", "relevant"] = "newest"
+    model_key: str = "logistic_regression"
+    use_fallback: bool = False
+    force_refresh: bool = False

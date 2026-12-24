@@ -8,12 +8,13 @@ import { cn } from "@/lib/cn";
 import type { PipelineHealthResponse } from "@/types/sentiment";
 
 interface NavTabItem {
-  path: "/" | "/games" | "/models" | "/pipeline";
+  path: "/" | "/live" | "/games" | "/models" | "/pipeline";
   label: string;
 }
 
 const NAV_TABS: readonly NavTabItem[] = [
   { path: "/", label: "Phân tích review" },
+  { path: "/live", label: "Live Google Play" },
   { path: "/games", label: "Khám phá Game" },
   { path: "/models", label: "So sánh mô hình" },
   { path: "/pipeline", label: "Dữ liệu & Pipeline" },
@@ -36,7 +37,7 @@ export function MainNavTabs({ className }: { className?: string }) {
     <nav
       aria-label="Điều hướng chính"
       className={cn(
-        "desk-nav-pill grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-1 rounded-2xl sm:rounded-full border border-hairline bg-surface p-1",
+        "desk-nav-pill flex flex-wrap justify-center w-full sm:inline-flex sm:flex-nowrap sm:w-auto items-center gap-1 rounded-2xl sm:rounded-full border border-hairline bg-surface p-1",
         className,
       )}
     >

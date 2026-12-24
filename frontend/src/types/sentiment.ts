@@ -304,3 +304,88 @@ export interface SessionHistoryItem {
   source: "model" | "guard";
   confidence: number | null;
 }
+
+export interface LiveQuickPick {
+  app_id: string;
+  title: string;
+  tag: string;
+}
+
+export interface LivePresetsResponse {
+  quick_picks: LiveQuickPick[];
+  models: ModelMetadata[];
+  fallback_available: boolean;
+}
+
+export interface LiveGameSearchItem {
+  app_id: string;
+  title: string;
+  developer: string;
+  icon: string;
+  score: number;
+  installs: string;
+  genre: string;
+  url: string;
+  in_dataset: boolean;
+  matched_game_slug: string | null;
+  matched_game_name: string | null;
+}
+
+export interface LiveSearchResponse {
+  query: string;
+  items: LiveGameSearchItem[];
+}
+
+export interface LiveGameMeta extends LiveGameSearchItem {
+  is_fallback?: boolean;
+  from_cache?: boolean;
+}
+
+export interface LiveReviewItem {
+  review_id: string;
+  score: number;
+  thumbs_up_count: number;
+  app_version: string;
+  at: string;
+  content_original: string;
+  cleaned_text: string;
+  label: SentimentLabel;
+  source: "model" | "guard";
+  score_type: ScoreType;
+  confidence: number;
+  proba: Record<string, number> | null;
+  decision_scores: Record<string, number> | null;
+  is_high_star_negative: boolean;
+  is_low_star_positive: boolean;
+  is_mismatch: boolean;
+}
+
+export interface LiveSummary {
+  total: number;
+  processed: number;
+  avg_score: number;
+  guard_count: number;
+  counts: Record<string, number>;
+  percentages: Record<string, number>;
+  high_star_negative_count: number;
+  high_star_negative_rate: number;
+  low_star_positive_count: number;
+  mismatch_count: number;
+  mismatch_rate: number;
+}
+
+export interface LiveScanRecord {
+  id: string;
+  timestamp: string;
+  meta: LiveGameMeta;
+  model_key: string;
+  model_name: string;
+  sort: "newest" | "relevant";
+  count: number;
+  summary: LiveSummary;
+  star_matrix: StarLabelRow[];
+  items: LiveReviewItem[];
+  total_latency_ms: number;
+  from_cache: boolean;
+  is_fallback: boolean;
+}

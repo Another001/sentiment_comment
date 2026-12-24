@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from app.schemas import (
     BatchRequest,
@@ -20,6 +21,9 @@ from app.schemas import (
     GameDetailResponse,
     GameReviewsResponse,
     GamesOverviewResponse,
+    LiveAnalyzeRequest,
+    LivePresetsResponse,
+    LiveSearchResponse,
     ModelActionResponse,
     PipelineHealthResponse,
     PredictRequest,
@@ -29,6 +33,13 @@ from app.schemas import (
 from app.services.benchmark_service import get_benchmark_summary, get_preset_cases
 from app.services.brief_service import generate_brief
 from app.services.dataset_service import dataset_service
+from app.services.live_gplay_service import (
+    QUICK_PICK_GAMES,
+    LiveGPlayError,
+    fallback_available,
+    search_games,
+    stream_live_analysis,
+)
 from app.services.model_registry import CHAMPION_KEY, registry
 from app.services.pipeline_service import get_pipeline_health
 
@@ -287,3 +298,46 @@ def brief_generate_endpoint(payload: BriefGenerateRequest) -> BriefGenerateRespo
         return generate_brief(payload)
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/live/presets", response_model=LivePresetsResponse)
+def live_presets_endpoint() -> LivePresetsResponse:
+    return LivePresetsResponse(
+        quick_picks=QUICK_PICK_GAMES,
+        models=registry.list_models_metadata(),
+        fallback_available=fallback_available(),
+    )
+
+
+@app.get("/api/v1/live/search", response_model=LiveSearchResponse)
+def live_search_endpoint(
+    q: str = Query(default=""),
+    limit: int = Query(default=8, ge=1, le=15),
+) -> LiveSearchResponse:
+    try:
+        items = search_games(q, limit=limit)
+        return LiveSearchResponse(query=q.strip(), items=items)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LiveGPlayError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/live/analyze/stream")
+def live_analyze_stream_endpoint(payload: LiveAnalyzeRequest) -> StreamingResponse:
+    gen = stream_live_analysis(
+        app_id_or_url=payload.app_id_or_url,
+        count=payload.count,
+        sort=payload.sort,
+        model_key=payload.model_key,
+        use_fallback=payload.use_fallback,
+        force_refresh=payload.force_refresh,
+    )
+    return StreamingResponse(
+        gen,
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        },
+    )
